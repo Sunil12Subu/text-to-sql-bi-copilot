@@ -1,0 +1,24 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: bi-sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"                 # required: accepts Microsoft's licence terms
+      MSSQL_PID: Developer             # free edition, full features, NOT for production use
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+      MSSQL_MEMORY_LIMIT_MB: 2048      # cap SQL Server at 2 GB of your 16 GB
+    ports:
+      - "127.0.0.1:1433:1433"          # 1433 = SQL Server's standard port; laptop-only
+    volumes:
+      - mssqldata:/var/opt/mssql       # databases survive container restarts
+    healthcheck:
+      # Healthy = we can log in and run SELECT 1. -C trusts the container's self-signed certificate.
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s                # SQL Server takes ~20-30 s to start the first time
+
+volumes:
+  mssqldata:

@@ -1,0 +1,31 @@
+# --- Secrets: NEVER commit ---
+.env
+.env.*
+!.env.example
+
+# --- Data: raw PDFs (~125 MB) and messy extracts stay local ---
+data/raw/
+data/interim/
+# data/processed/ IS committed (small, clean CSVs)
+
+# --- Python ---
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+
+# --- Testing & linting caches ---
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Editors & OS ---
+.vscode/
+.idea/
+*.code-workspace
+Thumbs.db
+.DS_Store
