@@ -1,0 +1,265 @@
+# Police units as they appear in Table 1.7 (Crime Review - Tamil Nadu), 2019-2023.
+# This file becomes dim_police_unit in the warehouse.
+#
+# code             : stable ID (official district spelling, lowercase)
+# report_name      : exact name printed in the report (used to match extracted rows)
+# unit_type        : district | city_commissionerate | railway | special_unit
+# revenue_district : the revenue district the unit lies in (null for railway/state units)
+# boundary_note    : boundary changes that affect year-on-year comparisons
+#
+# first_year / last_year are NOT stored here: transform.py works them out from the data.
+#
+# Drafted by Claude - PLEASE VERIFY revenue_district and boundary_note (domain knowledge).
+# Reviewed by: <your name, date>
+# Rows the report uses for the STATE TOTAL ("TOTAL", "Total Districts") are not units.
+police_units:
+- code: ariyalur
+  report_name: Ariyalur
+  unit_type: district
+  revenue_district: Ariyalur
+  boundary_note: null
+- code: avadi
+  report_name: Avadi
+  unit_type: city_commissionerate
+  revenue_district: Tiruvallur
+  boundary_note: New commissionerate from 2022, formed from parts of Chennai city police and Tiruvallur district.
+- code: chengalpattu
+  report_name: Chengalpattu
+  unit_type: district
+  revenue_district: Chengalpattu
+  boundary_note: New district (carved from Kancheepuram); reported separately from 2020.
+- code: chennai
+  report_name: Chennai
+  unit_type: city_commissionerate
+  revenue_district: Chennai
+  boundary_note: Greater Chennai Police. Lost some areas to Avadi and Tambaram in 2022.
+- code: coimbatore
+  report_name: Coimbatore
+  unit_type: district
+  revenue_district: Coimbatore
+  boundary_note: null
+- code: coimbatore_city
+  report_name: Coimbatore City
+  unit_type: city_commissionerate
+  revenue_district: Coimbatore
+  boundary_note: null
+- code: cuddalore
+  report_name: Cuddalore
+  unit_type: district
+  revenue_district: Cuddalore
+  boundary_note: null
+- code: cyber_cell
+  report_name: Cyber Cell
+  unit_type: special_unit
+  revenue_district: null
+  boundary_note: State-level unit, not a geographic area.
+- code: dharmapuri
+  report_name: Dharmapuri
+  unit_type: district
+  revenue_district: Dharmapuri
+  boundary_note: null
+- code: dindigul
+  report_name: Dindigul
+  unit_type: district
+  revenue_district: Dindigul
+  boundary_note: null
+- code: erode
+  report_name: Erode
+  unit_type: district
+  revenue_district: Erode
+  boundary_note: null
+- code: kallakurichi
+  report_name: Kallakurichi
+  unit_type: district
+  revenue_district: Kallakurichi
+  boundary_note: New district (carved from Viluppuram); reported separately from 2020.
+- code: kancheepuram
+  report_name: Kanchipuram
+  unit_type: district
+  revenue_district: Kancheepuram
+  boundary_note: Lost area to Chengalpattu (2020) and to Tambaram (2022).
+- code: kanyakumari
+  report_name: Kanyakumari
+  unit_type: district
+  revenue_district: Kanyakumari
+  boundary_note: null
+- code: karur
+  report_name: Karur
+  unit_type: district
+  revenue_district: Karur
+  boundary_note: null
+- code: krishnagiri
+  report_name: Krishnagiri
+  unit_type: district
+  revenue_district: Krishnagiri
+  boundary_note: null
+- code: madurai
+  report_name: Madurai
+  unit_type: district
+  revenue_district: Madurai
+  boundary_note: null
+- code: madurai_city
+  report_name: Madurai City
+  unit_type: city_commissionerate
+  revenue_district: Madurai
+  boundary_note: null
+- code: mayiladuthurai
+  report_name: Mayiladuthurai
+  unit_type: district
+  revenue_district: Mayiladuthurai
+  boundary_note: New district (carved from Nagapattinam); reported separately from 2023.
+- code: nagapattinam
+  report_name: Nagapattinam
+  unit_type: district
+  revenue_district: Nagapattinam
+  boundary_note: Lost area to Mayiladuthurai (reported separately from 2023).
+- code: namakkal
+  report_name: Namakkal
+  unit_type: district
+  revenue_district: Namakkal
+  boundary_note: null
+- code: nilgiris
+  report_name: Nilgiris
+  unit_type: district
+  revenue_district: The Nilgiris
+  boundary_note: null
+- code: other_units
+  report_name: Other Units
+  unit_type: special_unit
+  revenue_district: null
+  boundary_note: State-level units, not a geographic area.
+- code: perambalur
+  report_name: Perambalur
+  unit_type: district
+  revenue_district: Perambalur
+  boundary_note: null
+- code: pudukkottai
+  report_name: Pudukottai
+  unit_type: district
+  revenue_district: Pudukkottai
+  boundary_note: null
+- code: railway_chennai
+  report_name: Railway Chennai
+  unit_type: railway
+  revenue_district: null
+  boundary_note: Railway police; covers rail network, not a district.
+- code: railway_trichy
+  report_name: Railway Trichy
+  unit_type: railway
+  revenue_district: null
+  boundary_note: Railway police; covers rail network, not a district.
+- code: ramanathapuram
+  report_name: Ramnathapuram
+  unit_type: district
+  revenue_district: Ramanathapuram
+  boundary_note: null
+- code: ranipet
+  report_name: Ranipet
+  unit_type: district
+  revenue_district: Ranipet
+  boundary_note: New district (carved from Vellore); reported separately from 2020.
+- code: salem
+  report_name: Salem
+  unit_type: district
+  revenue_district: Salem
+  boundary_note: null
+- code: salem_city
+  report_name: Salem City
+  unit_type: city_commissionerate
+  revenue_district: Salem
+  boundary_note: null
+- code: sivaganga
+  report_name: Sivagangai
+  unit_type: district
+  revenue_district: Sivaganga
+  boundary_note: null
+- code: tambaram
+  report_name: Tambaram
+  unit_type: city_commissionerate
+  revenue_district: Chengalpattu
+  boundary_note: New commissionerate from 2022, formed from parts of Chennai city police, Kancheepuram and Chengalpattu.
+- code: tenkasi
+  report_name: Tenkasi
+  unit_type: district
+  revenue_district: Tenkasi
+  boundary_note: New district (carved from Tirunelveli); reported separately from 2020.
+- code: thanjavur
+  report_name: Thanjavur
+  unit_type: district
+  revenue_district: Thanjavur
+  boundary_note: null
+- code: theni
+  report_name: Theni
+  unit_type: district
+  revenue_district: Theni
+  boundary_note: null
+- code: tirunelveli
+  report_name: Thirunelveli
+  unit_type: district
+  revenue_district: Tirunelveli
+  boundary_note: Lost area to Tenkasi (2020).
+- code: tirunelveli_city
+  report_name: Thirunelveli City
+  unit_type: city_commissionerate
+  revenue_district: Tirunelveli
+  boundary_note: null
+- code: tiruvallur
+  report_name: Thiruvallur
+  unit_type: district
+  revenue_district: Tiruvallur
+  boundary_note: Lost area to Avadi (2022).
+- code: tiruvannamalai
+  report_name: Thiruvannamalai
+  unit_type: district
+  revenue_district: Tiruvannamalai
+  boundary_note: null
+- code: tiruvarur
+  report_name: Thiruvarur
+  unit_type: district
+  revenue_district: Tiruvarur
+  boundary_note: null
+- code: thoothukudi
+  report_name: Thoothukudi
+  unit_type: district
+  revenue_district: Thoothukudi
+  boundary_note: null
+- code: tirupathur
+  report_name: Tiruppattur
+  unit_type: district
+  revenue_district: Tirupathur
+  boundary_note: New district (carved from Vellore); reported separately from 2020.
+- code: tiruppur
+  report_name: Tiruppur
+  unit_type: district
+  revenue_district: Tiruppur
+  boundary_note: null
+- code: tiruppur_city
+  report_name: Tiruppur City
+  unit_type: city_commissionerate
+  revenue_district: Tiruppur
+  boundary_note: null
+- code: tiruchirappalli
+  report_name: Trichy
+  unit_type: district
+  revenue_district: Tiruchirappalli
+  boundary_note: null
+- code: tiruchirappalli_city
+  report_name: Trichy City
+  unit_type: city_commissionerate
+  revenue_district: Tiruchirappalli
+  boundary_note: null
+- code: vellore
+  report_name: Vellore
+  unit_type: district
+  revenue_district: Vellore
+  boundary_note: Lost area to Ranipet and Tirupathur (2020).
+- code: viluppuram
+  report_name: Villupuram
+  unit_type: district
+  revenue_district: Viluppuram
+  boundary_note: Lost area to Kallakurichi (2020).
+- code: virudhunagar
+  report_name: Virudhunagar
+  unit_type: district
+  revenue_district: Virudhunagar
+  boundary_note: null

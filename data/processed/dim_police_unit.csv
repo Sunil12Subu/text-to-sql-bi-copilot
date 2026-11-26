@@ -1,0 +1,51 @@
+police_unit_key,police_unit_code,unit_name,unit_type,revenue_district,boundary_note,first_year,last_year
+1,ariyalur,Ariyalur,district,Ariyalur,,2019,2023
+2,avadi,Avadi,city_commissionerate,Tiruvallur,"New commissionerate from 2022, formed from parts of Chennai city police and Tiruvallur district.",2022,2023
+3,chengalpattu,Chengalpattu,district,Chengalpattu,New district (carved from Kancheepuram); reported separately from 2020.,2020,2023
+4,chennai,Chennai,city_commissionerate,Chennai,Greater Chennai Police. Lost some areas to Avadi and Tambaram in 2022.,2019,2023
+5,coimbatore,Coimbatore,district,Coimbatore,,2019,2023
+6,coimbatore_city,Coimbatore City,city_commissionerate,Coimbatore,,2019,2023
+7,cuddalore,Cuddalore,district,Cuddalore,,2019,2023
+8,cyber_cell,Cyber Cell,special_unit,,"State-level unit, not a geographic area.",2019,2023
+9,dharmapuri,Dharmapuri,district,Dharmapuri,,2019,2023
+10,dindigul,Dindigul,district,Dindigul,,2019,2023
+11,erode,Erode,district,Erode,,2019,2023
+12,kallakurichi,Kallakurichi,district,Kallakurichi,New district (carved from Viluppuram); reported separately from 2020.,2020,2023
+13,kancheepuram,Kanchipuram,district,Kancheepuram,Lost area to Chengalpattu (2020) and to Tambaram (2022).,2019,2023
+14,kanyakumari,Kanyakumari,district,Kanyakumari,,2019,2023
+15,karur,Karur,district,Karur,,2019,2023
+16,krishnagiri,Krishnagiri,district,Krishnagiri,,2019,2023
+17,madurai,Madurai,district,Madurai,,2019,2023
+18,madurai_city,Madurai City,city_commissionerate,Madurai,,2019,2023
+19,mayiladuthurai,Mayiladuthurai,district,Mayiladuthurai,New district (carved from Nagapattinam); reported separately from 2023.,2023,2023
+20,nagapattinam,Nagapattinam,district,Nagapattinam,Lost area to Mayiladuthurai (reported separately from 2023).,2019,2023
+21,namakkal,Namakkal,district,Namakkal,,2019,2023
+22,nilgiris,Nilgiris,district,The Nilgiris,,2019,2023
+23,other_units,Other Units,special_unit,,"State-level units, not a geographic area.",2019,2023
+24,perambalur,Perambalur,district,Perambalur,,2019,2023
+25,pudukkottai,Pudukottai,district,Pudukkottai,,2019,2023
+26,railway_chennai,Railway Chennai,railway,,"Railway police; covers rail network, not a district.",2019,2023
+27,railway_trichy,Railway Trichy,railway,,"Railway police; covers rail network, not a district.",2019,2023
+28,ramanathapuram,Ramnathapuram,district,Ramanathapuram,,2019,2023
+29,ranipet,Ranipet,district,Ranipet,New district (carved from Vellore); reported separately from 2020.,2020,2023
+30,salem,Salem,district,Salem,,2019,2023
+31,salem_city,Salem City,city_commissionerate,Salem,,2019,2023
+32,sivaganga,Sivagangai,district,Sivaganga,,2019,2023
+33,tambaram,Tambaram,city_commissionerate,Chengalpattu,"New commissionerate from 2022, formed from parts of Chennai city police, Kancheepuram and Chengalpattu.",2022,2023
+34,tenkasi,Tenkasi,district,Tenkasi,New district (carved from Tirunelveli); reported separately from 2020.,2020,2023
+35,thanjavur,Thanjavur,district,Thanjavur,,2019,2023
+36,theni,Theni,district,Theni,,2019,2023
+37,tirunelveli,Thirunelveli,district,Tirunelveli,Lost area to Tenkasi (2020).,2019,2023
+38,tirunelveli_city,Thirunelveli City,city_commissionerate,Tirunelveli,,2019,2023
+39,tiruvallur,Thiruvallur,district,Tiruvallur,Lost area to Avadi (2022).,2019,2023
+40,tiruvannamalai,Thiruvannamalai,district,Tiruvannamalai,,2019,2023
+41,tiruvarur,Thiruvarur,district,Tiruvarur,,2019,2023
+42,thoothukudi,Thoothukudi,district,Thoothukudi,,2019,2023
+43,tirupathur,Tiruppattur,district,Tirupathur,New district (carved from Vellore); reported separately from 2020.,2020,2023
+44,tiruppur,Tiruppur,district,Tiruppur,,2019,2023
+45,tiruppur_city,Tiruppur City,city_commissionerate,Tiruppur,,2019,2023
+46,tiruchirappalli,Trichy,district,Tiruchirappalli,,2019,2023
+47,tiruchirappalli_city,Trichy City,city_commissionerate,Tiruchirappalli,,2019,2023
+48,vellore,Vellore,district,Vellore,Lost area to Ranipet and Tirupathur (2020).,2019,2023
+49,viluppuram,Villupuram,district,Viluppuram,Lost area to Kallakurichi (2020).,2019,2023
+50,virudhunagar,Virudhunagar,district,Virudhunagar,,2019,2023

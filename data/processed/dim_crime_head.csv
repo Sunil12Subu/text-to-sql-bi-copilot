@@ -1,0 +1,143 @@
+crime_head_key,crime_head_code,crime_head_name,ipc_sections,crime_group,parent_code,is_total,parent_key,level,is_leaf,first_year,last_year
+1,murder,Murder,302,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+2,culpable_homicide,Culpable homicide not amounting to murder,304,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+3,death_by_negligence_total,Causing death by negligence (total),304-A,Offences affecting the Human Body,human_body_total,True,61,2,False,2019,2023
+4,negligence_road_accidents_total,Deaths due to negligence relating to road accidents (total),304-A,Offences affecting the Human Body,death_by_negligence_total,True,3,3,False,2019,2023
+5,road_hit_and_run,Road accident deaths: hit and run,304-A,Offences affecting the Human Body,negligence_road_accidents_total,False,4,4,True,2021,2023
+6,road_other_accidents,Road accident deaths: other than hit and run,304-A,Offences affecting the Human Body,negligence_road_accidents_total,False,4,4,True,2021,2023
+7,negligence_rail_accidents,Deaths due to negligence relating to rail accidents,304-A,Offences affecting the Human Body,death_by_negligence_total,False,3,3,True,2019,2023
+8,medical_negligence,Deaths due to medical negligence,304-A,Offences affecting the Human Body,death_by_negligence_total,False,3,3,True,2019,2023
+9,negligence_civic_bodies,Deaths due to negligence of civic bodies,304-A,Offences affecting the Human Body,death_by_negligence_total,False,3,3,True,2019,2023
+10,other_negligence_deaths,Deaths due to other negligence,304-A,Offences affecting the Human Body,death_by_negligence_total,False,3,3,True,2019,2023
+11,dowry_deaths,Dowry deaths,304-B,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+12,abetment_of_suicide,Abetment of suicide,"305, 306",Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+13,attempt_to_murder,Attempt to commit murder,307,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+14,attempt_culpable_homicide,Attempt to commit culpable homicide,308,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+15,attempt_to_suicide,Attempt to commit suicide,309,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+16,miscarriage_infanticide,"Miscarriage, infanticide, foeticide and abandonment",312-318,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+17,hurt_total,Hurt (total),323-338,Offences affecting the Human Body,human_body_total,True,61,2,False,2019,2023
+18,simple_hurt_total,Simple hurt (total),323-337,Offences affecting the Human Body,hurt_total,True,17,3,False,2019,2023
+19,simple_hurt,Voluntarily causing simple hurt,323 r/w 341/342,Offences affecting the Human Body,simple_hurt_total,False,18,4,True,2019,2023
+20,hurt_dangerous_weapons,Voluntarily causing hurt by dangerous weapons or means,324,Offences affecting the Human Body,simple_hurt_total,False,18,4,True,2019,2023
+21,hurt_to_deter_public_servant,Voluntarily causing hurt/force to deter a public servant,"332, 353",Offences affecting the Human Body,simple_hurt_total,False,18,4,True,2019,2023
+22,hurt_endangering_life,Causing hurt by act endangering life/safety of others,"336, 337",Offences affecting the Human Body,simple_hurt_total,False,18,4,True,2019,2023
+23,other_simple_hurt,Other simple hurt,"327, 328, 330, 334",Offences affecting the Human Body,simple_hurt_total,False,18,4,True,2019,2023
+24,grievous_hurt_total,Grievous hurt (total),325-338,Offences affecting the Human Body,hurt_total,True,17,3,False,2019,2023
+25,grievous_hurt,Voluntarily causing grievous hurt,325,Offences affecting the Human Body,grievous_hurt_total,False,24,4,True,2019,2023
+26,grievous_hurt_dangerous_weapons,Voluntarily causing grievous hurt by dangerous weapons or means,326,Offences affecting the Human Body,grievous_hurt_total,False,24,4,True,2019,2023
+27,acid_attack,Acid attack,326A,Offences affecting the Human Body,grievous_hurt_total,False,24,4,True,2019,2023
+28,attempt_acid_attack,Attempt to acid attack,326B,Offences affecting the Human Body,grievous_hurt_total,False,24,4,True,2019,2023
+29,grievous_hurt_to_deter_public_servant,Voluntarily causing grievous hurt/force to deter a public servant,"333, 353",Offences affecting the Human Body,grievous_hurt_total,False,24,4,True,2019,2023
+30,grievous_hurt_endangering_life,Causing grievous hurt by act endangering life/safety of others,338,Offences affecting the Human Body,grievous_hurt_total,False,24,4,True,2019,2023
+31,other_grievous_hurt,Other grievous hurt,"329, 331, 335",Offences affecting the Human Body,grievous_hurt_total,False,24,4,True,2019,2023
+32,wrongful_restraint,Wrongful restraint/confinement,341-348,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+33,assault_on_women_modesty_total,Assault on women with intent to outrage her modesty (total),354-354D,Offences affecting the Human Body,human_body_total,True,61,2,False,2019,2023
+34,assault_on_women,Assault on women,354,Offences affecting the Human Body,assault_on_women_modesty_total,False,33,3,True,2019,2023
+35,sexual_harassment_total,Sexual harassment (total),354A,Offences affecting the Human Body,assault_on_women_modesty_total,True,33,3,False,2019,2023
+36,sexual_harassment_workplace,Sexual harassment at work or office premises,354A,Offences affecting the Human Body,sexual_harassment_total,False,35,4,True,2019,2023
+37,sexual_harassment_public_transport,Sexual harassment in public transport,354A,Offences affecting the Human Body,sexual_harassment_total,False,35,4,True,2019,2023
+38,sexual_harassment_shelter_homes,Sexual harassment in shelter homes for women and children,354A,Offences affecting the Human Body,sexual_harassment_total,False,35,4,True,2019,2023
+39,sexual_harassment_other_places,Sexual harassment at other places,354A,Offences affecting the Human Body,sexual_harassment_total,False,35,4,True,2019,2023
+40,assault_to_disrobe,Assault or use of criminal force on women with intent to disrobe,354B,Offences affecting the Human Body,assault_on_women_modesty_total,False,33,3,True,2019,2023
+41,voyeurism,Voyeurism,354C,Offences affecting the Human Body,assault_on_women_modesty_total,False,33,3,True,2019,2023
+42,stalking,Stalking,354D,Offences affecting the Human Body,assault_on_women_modesty_total,False,33,3,True,2019,2023
+43,kidnapping_abduction_total,Kidnapping and abduction (total),363-369,Offences affecting the Human Body,human_body_total,True,61,2,False,2019,2023
+44,kidnapping_363_total,Kidnapping and abduction under Sec. 363 (total),363,Offences affecting the Human Body,kidnapping_abduction_total,True,43,3,False,2019,2023
+45,missing_children_kidnapped,Missing children deemed as kidnapped,363,Offences affecting the Human Body,kidnapping_363_total,False,44,4,True,2019,2023
+46,other_kidnapping_363,Other kidnapping and abduction (Sec. 363),363,Offences affecting the Human Body,kidnapping_363_total,False,44,4,True,2019,2023
+47,kidnapping_for_begging,Kidnapping or maiming a minor for begging,363A,Offences affecting the Human Body,kidnapping_abduction_total,False,43,3,True,2019,2023
+48,kidnapping_to_murder,Kidnapping and abduction in order to murder,364,Offences affecting the Human Body,kidnapping_abduction_total,False,43,3,True,2019,2023
+49,kidnapping_for_ransom,Kidnapping for ransom,364A,Offences affecting the Human Body,kidnapping_abduction_total,False,43,3,True,2019,2023
+50,kidnapping_women_for_marriage,Kidnapping and abduction of women to compel her for marriage,366,Offences affecting the Human Body,kidnapping_abduction_total,False,43,3,True,2019,2023
+51,procuration_of_minor_girls,Procuration of minor girls,366A,Offences affecting the Human Body,kidnapping_abduction_total,False,43,3,True,2019,2023
+52,importation_of_girls,Importation of girls from a foreign country,366B,Offences affecting the Human Body,kidnapping_abduction_total,False,43,3,True,2019,2023
+53,other_kidnapping,Other kidnapping and abduction,"365, 367, 368, 369",Offences affecting the Human Body,kidnapping_abduction_total,False,43,3,True,2019,2023
+54,human_trafficking,Human trafficking,370,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+55,exploitation_of_trafficked_person,Exploitation of a trafficked person,370A,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+56,selling_minors_for_prostitution,Selling of minors for prostitution,372,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+57,buying_minors_for_prostitution,Buying of minors for prostitution,373,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+58,rape,Rape,376,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+59,attempt_to_rape,Attempt to commit rape,376/511,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+60,unnatural_offences,Unnatural offences,377,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
+61,human_body_total,Offences affecting the human body (total),,Offences affecting the Human Body,total_cognizable_ipc,True,142,1,False,2019,2023
+62,sedition,Sedition,124A,Offences against the State,against_state_total,False,64,2,True,2019,2023
+63,other_offences_against_state,Other offences against the State,"121, 121A, 122, 123",Offences against the State,against_state_total,False,64,2,True,2019,2023
+64,against_state_total,Offences against the State (total),,Offences against the State,total_cognizable_ipc,True,142,1,False,2019,2023
+65,unlawful_assembly,Unlawful assembly,"143, 144, 145",Offences against Public Tranquility,public_tranquility_total,False,88,2,True,2019,2023
+66,rioting_total,Rioting (total),147-151,Offences against Public Tranquility,public_tranquility_total,True,88,2,False,2019,2023
+67,rioting_communal_religious,Rioting: Communal/religious,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+68,rioting_sectarian,Rioting: Sectarian,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+69,rioting_industrial,Rioting: Industrial,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+70,rioting_political,Rioting: Political,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+71,rioting_caste_conflict,Rioting: Caste conflict,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+72,rioting_agrarian,Rioting: Agrarian,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+73,rioting_students,Rioting: Students,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+74,rioting_money_dispute,Rioting: Money dispute,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+75,rioting_water_dispute,Rioting: Water dispute,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+76,rioting_land_property_dispute,Rioting: Land/property dispute,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+77,rioting_family_disputes,Rioting: Family disputes,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+78,rioting_enmity_rivalry,Rioting: Enmity/rivalry,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+79,rioting_electricity_disputes,Rioting: Electricity/power supply disputes,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+80,rioting_aandolan_morcha,Rioting: While in aandolan/morcha,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+81,rioting_attacks_on_police_govt_servants,Rioting: Rioting/attacks on police or government servants,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+82,rioting_vigilantes,Rioting: vigilantes,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2020
+83,rioting_other,Rioting: Other rioting,147-151,Offences against Public Tranquility,rioting_total,False,66,3,True,2019,2023
+84,promoting_enmity_total,Offences promoting enmity between different groups (total),"153A, 153AA, 153B",Offences against Public Tranquility,public_tranquility_total,True,88,2,False,2019,2023
+85,promoting_enmity,Promoting enmity between groups,"153A, 153AA",Offences against Public Tranquility,promoting_enmity_total,False,84,3,True,2019,2023
+86,imputations_prejudicial_to_nation,"Imputations, assertions prejudicial to national integration",153B,Offences against Public Tranquility,promoting_enmity_total,False,84,3,True,2019,2023
+87,affray,Affray,"159, 160",Offences against Public Tranquility,public_tranquility_total,False,88,2,True,2019,2023
+88,public_tranquility_total,Offences against public tranquility (total),,Offences against Public Tranquility,total_cognizable_ipc,True,142,1,False,2019,2023
+89,theft_total,Theft (total),379,Offences against Property,property_total,True,105,2,False,2019,2023
+90,motor_vehicle_theft,Auto/motor vehicle theft,379,Offences against Property,theft_total,False,89,3,True,2019,2023
+91,other_theft,Other thefts,379,Offences against Property,theft_total,False,89,3,True,2019,2023
+92,burglary_total,Burglary (total),454-460 r/w 380,Offences against Property,property_total,True,105,2,False,2019,2023
+93,burglary_day,Burglary: day time,454-460 r/w 380,Offences against Property,burglary_total,False,92,3,True,2019,2023
+94,burglary_night,Burglary: night,454-460 r/w 380,Offences against Property,burglary_total,False,92,3,True,2019,2023
+95,extortion,Extortion and blackmailing,384-389,Offences against Property,property_total,False,105,2,True,2019,2023
+96,robbery,Robbery,"392, 394, 397",Offences against Property,property_total,False,105,2,True,2019,2023
+97,attempt_dacoity_robbery,Attempt to commit dacoity/robbery,"393, 398",Offences against Property,property_total,False,105,2,True,2019,2023
+98,dacoity_total,Dacoity (total),395-397,Offences against Property,property_total,True,105,2,False,2019,2023
+99,dacoity,Dacoity,"395, 397",Offences against Property,dacoity_total,False,98,3,True,2019,2023
+100,dacoity_with_murder,Dacoity with murder,396,Offences against Property,dacoity_total,False,98,3,True,2019,2023
+101,preparation_for_dacoity,Making preparation and assembly for committing dacoity,"399, 402",Offences against Property,property_total,False,105,2,True,2019,2023
+102,criminal_misappropriation,Criminal misappropriation,"403, 404",Offences against Property,property_total,False,105,2,True,2019,2023
+103,criminal_breach_of_trust,Criminal breach of trust,406-409,Offences against Property,property_total,False,105,2,True,2019,2023
+104,stolen_property,Dishonestly receiving/dealing in stolen property,411-414,Offences against Property,property_total,False,105,2,True,2019,2023
+105,property_total,Offences against property (total),,Offences against Property,total_cognizable_ipc,True,142,1,False,2019,2023
+106,counterfeiting_total,Counterfeiting (total),,Offences relating to Documents & Property Marks,documents_total,True,119,2,False,2019,2023
+107,counterfeit_coin,Counterfeit coin,"231-235, 237-240, 242-254",Offences relating to Documents & Property Marks,counterfeiting_total,False,106,3,True,2019,2023
+108,counterfeit_govt_stamp,Counterfeiting government stamp,255-260,Offences relating to Documents & Property Marks,counterfeiting_total,False,106,3,True,2019,2023
+109,counterfeit_seal_or_mark,Counterfeiting of seal or mark,"472, 473",Offences relating to Documents & Property Marks,counterfeiting_total,False,106,3,True,2019,2023
+110,counterfeit_currency,Counterfeit currency and bank notes,489A-489E,Offences relating to Documents & Property Marks,counterfeiting_total,False,106,3,True,2019,2023
+111,forgery_cheating_fraud_total,"Forgery, cheating and fraud (total)",,Offences relating to Documents & Property Marks,documents_total,True,119,2,False,2019,2023
+112,fraud_total,Fraud (total),"420 r/w 465, 468-471",Offences relating to Documents & Property Marks,forgery_cheating_fraud_total,True,111,3,False,2019,2023
+113,fraud_bank,Fraud: bank,"420 r/w 465, 468-471",Offences relating to Documents & Property Marks,fraud_total,False,112,4,True,2019,2023
+114,fraud_atm,Fraud: ATMs,"420 r/w 465, 468-471",Offences relating to Documents & Property Marks,fraud_total,False,112,4,True,2019,2023
+115,fraud_credit_debit_card,Fraud: credit/debit card,"420 r/w 465, 468-471",Offences relating to Documents & Property Marks,fraud_total,False,112,4,True,2019,2023
+116,fraud_other,Other frauds,"420 r/w 465, 468-471",Offences relating to Documents & Property Marks,fraud_total,False,112,4,True,2019,2023
+117,cheating,Cheating,420,Offences relating to Documents & Property Marks,forgery_cheating_fraud_total,False,111,3,True,2019,2023
+118,forgery,Forgery,"467-469, 471, 474",Offences relating to Documents & Property Marks,forgery_cheating_fraud_total,False,111,3,True,2019,2023
+119,documents_total,Offences relating to documents & property marks (total),,Offences relating to Documents & Property Marks,total_cognizable_ipc,True,142,1,False,2019,2023
+120,election_offences,Offences relating to elections,171E-171I,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+121,disobedience_of_public_servant_order,Disobedience to order duly promulgated by public servant,188,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+122,harbouring_offender,Harbouring an offender,"212, 216, 216A",Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+123,adulteration_food_drugs,Adulteration or sale of adulterated food/drugs,272-276,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+124,rash_driving_total,Rash driving on public way (total),279,Miscellaneous IPC Crimes,miscellaneous_total,True,140,2,False,2019,2023
+125,rash_driving,Rash driving on public way,"279, 279 r/w 336",Miscellaneous IPC Crimes,rash_driving_total,False,124,3,True,2019,2023
+126,hurt_by_rash_driving,Causing hurt by rash/negligent driving,279 r/w 337,Miscellaneous IPC Crimes,rash_driving_total,False,124,3,True,2019,2023
+127,grievous_hurt_by_rash_driving,Causing grievous hurt by rash/negligent driving,279 r/w 338,Miscellaneous IPC Crimes,rash_driving_total,False,124,3,True,2019,2023
+128,obstruction_on_public_way,Obstruction on public way,283,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+129,obscene_books_objects,Sale of obscene books/objects,"292, 293",Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+130,obscene_acts,Obscene acts and songs at public places,294,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+131,offences_relating_to_religion,Offences relating to religion,295-297,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+132,cheating_by_impersonation,Cheating by impersonation,419,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+133,mischief,Offences related to mischief,428-433,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+134,arson,Arson,"435, 436, 438",Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+135,criminal_trespass,Criminal trespass,447-452,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+136,cruelty_by_husband_or_relatives,Cruelty by husband or his relatives,498A,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+137,false_news_rumours,Circulating false/fake news or rumours,505,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+138,criminal_intimidation,Criminal intimidation,506,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+139,insult_to_modesty_of_women,Insult to the modesty of women,509,Miscellaneous IPC Crimes,miscellaneous_total,False,140,2,True,2019,2023
+140,miscellaneous_total,Miscellaneous IPC crimes (total),,Miscellaneous IPC Crimes,total_cognizable_ipc,True,142,1,False,2019,2023
+141,other_ipc_crimes,Other IPC crimes,,Miscellaneous IPC Crimes,total_cognizable_ipc,False,142,1,True,2019,2023
+142,total_cognizable_ipc,Total cognizable IPC crimes,,All IPC crimes,,True,,0,False,2019,2023

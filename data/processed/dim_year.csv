@@ -1,0 +1,6 @@
+year_key,year,hit_and_run_split_available,data_quality_note
+2019,2019,False,"Published subtotals differ from the sum of their parts for: human_body_total, miscellaneous_total, public_tranquility_total, total_cognizable_ipc"
+2020,2020,False,"Published subtotals differ from the sum of their parts for: human_body_total, miscellaneous_total"
+2021,2021,True,
+2022,2022,True,
+2023,2023,True,
