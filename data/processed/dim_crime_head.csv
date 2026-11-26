@@ -1,4 +1,4 @@
-crime_head_key,crime_head_code,crime_head_name,ipc_sections,crime_group,parent_code,is_total,parent_key,level,is_leaf,first_year,last_year
+crime_head_key,crime_head_code,crime_head_name,ipc_sections,crime_group,parent_code,is_total,parent_key,hierarchy_level,is_leaf,first_year,last_year
 1,murder,Murder,302,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
 2,culpable_homicide,Culpable homicide not amounting to murder,304,Offences affecting the Human Body,human_body_total,False,61,2,True,2019,2023
 3,death_by_negligence_total,Causing death by negligence (total),304-A,Offences affecting the Human Body,human_body_total,True,61,2,False,2019,2023

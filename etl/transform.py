@@ -53,7 +53,7 @@ def build_dim_crime_head(facts: pd.DataFrame) -> pd.DataFrame:
     key_by_code = dict(zip(heads["code"], heads["crime_head_key"], strict=True))
     heads["parent_key"] = heads["parent"].map(key_by_code).astype("Int64")
 
-    # level: 0 = grand total, 1 = crime group totals, 2+ = heads and sub-heads
+    # hierarchy_level: 0 = grand total, 1 = crime group totals, 2+ = heads and sub-heads
     # (read from the YAML, not the DataFrame: pandas turns a missing parent into NaN)
     parent_of = {h["code"]: h["parent"] for h in master}
 
@@ -63,7 +63,7 @@ def build_dim_crime_head(facts: pd.DataFrame) -> pd.DataFrame:
             code, depth = parent_of[code], depth + 1
         return depth
 
-    heads["level"] = heads["code"].map(level)
+    heads["hierarchy_level"] = heads["code"].map(level)
     heads["is_leaf"] = ~heads["code"].isin(heads["parent"].dropna())
 
     years = facts.groupby("crime_head_code")["year"].agg(["min", "max"])
