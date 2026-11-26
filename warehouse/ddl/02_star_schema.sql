@@ -7,7 +7,8 @@ IF SCHEMA_ID('dw') IS NULL
     EXEC('CREATE SCHEMA dw');   -- "dw" = data warehouse; keeps our tables apart from anything else
 GO
 
--- Drop in reverse dependency order: the fact table first, because it points at the dimensions
+-- Drop in reverse dependency order: the fact tables first, because they point at the dimensions
+DROP TABLE IF EXISTS dw.fact_unit_year;
 DROP TABLE IF EXISTS dw.fact_ipc_crime;
 DROP TABLE IF EXISTS dw.dim_crime_head;
 DROP TABLE IF EXISTS dw.dim_police_unit;
@@ -17,6 +18,9 @@ GO
 CREATE TABLE dw.dim_year (
     year_key                    SMALLINT      NOT NULL CONSTRAINT pk_dim_year PRIMARY KEY,
     [year]                      SMALLINT      NOT NULL,
+    state_population_lakhs      DECIMAL(9,2)  NOT NULL,  -- published state projected population
+    state_ipc_rate_per_lakh     DECIMAL(9,1)  NOT NULL,  -- published state IPC crime rate
+    state_sll_rate_per_lakh     DECIMAL(9,1)  NOT NULL,  -- published state SLL crime rate
     hit_and_run_split_available BIT           NOT NULL,
     data_quality_note           NVARCHAR(400) NULL
 );
@@ -62,5 +66,20 @@ CREATE TABLE dw.fact_ipc_crime (
     rate_per_lakh   DECIMAL(9,2) NULL,      -- as published; NULL where not given
     -- The grain: exactly one row per year x police unit x crime head
     CONSTRAINT pk_fact_ipc_crime PRIMARY KEY (year_key, police_unit_key, crime_head_key)
+);
+
+-- Tables 1.4 / 1.5: totals and population per unit and year. Grain: year x police unit.
+CREATE TABLE dw.fact_unit_year (
+    year_key                   SMALLINT     NOT NULL
+        CONSTRAINT fk_unit_year_year REFERENCES dw.dim_year (year_key),
+    police_unit_key            SMALLINT     NOT NULL
+        CONSTRAINT fk_unit_year_police_unit REFERENCES dw.dim_police_unit (police_unit_key),
+    ipc_cases                  INT          NOT NULL,  -- equals fact_ipc_crime 'total_cognizable_ipc'
+    sll_cases                  INT          NOT NULL,  -- Special & Local Laws cases (not in fact_ipc_crime)
+    projected_population_lakhs DECIMAL(9,2) NULL,      -- NULL for railway / special units
+    ipc_rate_per_lakh          DECIMAL(9,1) NULL,      -- as published
+    sll_rate_per_lakh          DECIMAL(9,1) NULL,      -- as published
+    population_corrected       BIT          NOT NULL,  -- 1 = printed population was fixed (see ETL)
+    CONSTRAINT pk_fact_unit_year PRIMARY KEY (year_key, police_unit_key)
 );
 GO

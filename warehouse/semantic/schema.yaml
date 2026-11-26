@@ -1,0 +1,158 @@
+# Semantic layer: what the data MEANS, written for the AI agent (and for humans).
+# The agent reads the relevant parts of this file before writing any SQL.
+# Keep it accurate: a wrong sentence here becomes wrong SQL later.
+
+database: tn_crime
+dialect: T-SQL (Microsoft SQL Server). Use TOP n, not LIMIT. Schema prefix dw.
+source: >
+  Crime Review - Tamil Nadu (State Crime Records Bureau), years 2019-2023.
+  Table 1.7 "IPC Crimes (Crime Head-wise & District-wise)" -> fact_ipc_crime.
+  Tables 1.4 / 1.5 (IPC and SLL totals with projected population) -> fact_unit_year.
+  Counts are REGISTERED cases (FIRs), not the true level of crime.
+
+tables:
+  dw.fact_ipc_crime:
+    description: Registered IPC crime figures. Grain = one row per year x police unit x crime head.
+    columns:
+      year_key: Calendar year (2019-2023). Joins dw.dim_year.year_key.
+      police_unit_key: Joins dw.dim_police_unit.police_unit_key.
+      crime_head_key: Joins dw.dim_crime_head.crime_head_key.
+      incidence: Number of cases registered. The main measure ("cases", "crimes", "FIRs").
+      victims: Number of victims. NULL where the report has no victims column (e.g. unlawful assembly).
+      rate_per_lakh: >
+        Crime rate per 100,000 population, AS PUBLISHED for that one unit, head and year.
+        Never SUM or AVG this column across units or heads.
+
+  dw.dim_year:
+    description: One row per year.
+    columns:
+      year_key: The year, e.g. 2023.
+      year: Same as year_key.
+      state_population_lakhs: Published projected population of Tamil Nadu (lakhs). 1 lakh = 100,000.
+      state_ipc_rate_per_lakh: Published state IPC crime rate per lakh population. Use this for "state crime rate".
+      state_sll_rate_per_lakh: Published state SLL crime rate per lakh population.
+      hit_and_run_split_available: 1 if road-accident deaths are split into hit-and-run / other (2021+).
+      data_quality_note: Known problems in that year's published report, or NULL.
+
+  dw.fact_unit_year:
+    description: >
+      Totals and population per police unit and year (Tables 1.4 / 1.5).
+      Grain = one row per year x police unit. Use it for crime RATES and for SLL crimes.
+    columns:
+      year_key: Joins dw.dim_year.year_key.
+      police_unit_key: Joins dw.dim_police_unit.police_unit_key.
+      ipc_cases: Total IPC cases (same number as total_cognizable_ipc in fact_ipc_crime).
+      sll_cases: >
+        Cases under Special and Local Laws (SLL) - e.g. prohibition, gambling, narcotics,
+        motor vehicle acts. NOT included in any IPC figure.
+      projected_population_lakhs: >
+        Projected mid-year population of the unit's area, in lakhs (1 lakh = 100,000).
+        NULL for railway and special units, which have no area.
+      ipc_rate_per_lakh: Published IPC crime rate for the unit (ipc_cases / population).
+      sll_rate_per_lakh: Published SLL crime rate for the unit.
+      population_corrected: 1 if the printed population was corrected during ETL (2019, 8 units).
+
+  dw.dim_police_unit:
+    description: Police units that report crime. NOT the same as districts - see rules.
+    columns:
+      police_unit_key: Surrogate key.
+      police_unit_code: Stable code, e.g. 'coimbatore_city'.
+      unit_name: Name as printed in the report, e.g. 'Coimbatore City', 'Trichy'.
+      unit_type: One of 'district' (district police), 'city_commissionerate' (city police),
+        'railway' (Railway Chennai / Railway Trichy), 'special_unit' (Cyber Cell, Other Units).
+      revenue_district: >
+        The revenue district the unit lies in, official spelling (e.g. 'Tiruchirappalli' for both
+        'Trichy' and 'Trichy City'). NULL for railway and special units.
+      boundary_note: Boundary changes that affect year-on-year comparison, or NULL.
+      first_year: First year the unit appears in the data (new units start in 2020, 2022 or 2023).
+      last_year: Last year the unit appears in the data.
+
+  dw.dim_crime_head:
+    description: >
+      Crime heads in a HIERARCHY: grand total -> crime groups -> heads -> sub-heads.
+      Totals and their parts are BOTH stored as rows. See the double-counting rule.
+    columns:
+      crime_head_key: Surrogate key.
+      crime_head_code: Stable code, e.g. 'murder', 'theft_total', 'motor_vehicle_theft'.
+      crime_head_name: Display name, e.g. 'Auto/motor vehicle theft'.
+      ipc_sections: IPC sections, e.g. '302'.
+      crime_group: Top-level group, e.g. 'Offences against Property'.
+      parent_code: Code of the total this head rolls up into (NULL for the grand total).
+      parent_key: Key of that parent row.
+      is_total: 1 if this row is a subtotal of other rows.
+      hierarchy_level: 0 = grand total, 1 = the 6 crime groups (+ 'Other IPC crimes'), 2+ = heads.
+      is_leaf: 1 if the head has no sub-heads.
+      first_year: First year this head is published.
+      last_year: Last year this head is published.
+
+rules:
+  - id: no_double_counting
+    rule: >
+      NEVER sum incidence across crime heads without restricting the hierarchy. Every case is
+      counted in its head AND in every total above it. For "all crimes" use the single row
+      crime_head_code = 'total_cognizable_ipc'. For a breakdown, use one level
+      (e.g. hierarchy_level = 1 for crime groups) or the children of one parent
+      (parent_code = 'theft_total'). Summing only is_leaf = 1 rows also gives the right total.
+  - id: no_double_counting_units
+    rule: >
+      Each police unit is counted once; the state total is SUM over all units. There is no
+      state-total row in the fact table.
+  - id: districts_vs_units
+    rule: >
+      When the user asks about a DISTRICT (e.g. "Coimbatore", "which district has the most
+      thefts"), group by dim_police_unit.revenue_district, which combines district police and city
+      police (e.g. Coimbatore + Coimbatore City), and exclude rows where revenue_district IS NULL
+      (railway and special units). When the user asks about a specific police unit or
+      commissionerate (e.g. "Coimbatore City"), filter on unit_name.
+  - id: place_name_spellings
+    rule: >
+      Users may write common spellings. Map them: Trichy -> Tiruchirappalli,
+      Tirunelveli/Thirunelveli -> Tirunelveli, Kanchipuram -> Kancheepuram,
+      Pudukottai -> Pudukkottai, Ramnad/Ramnathapuram -> Ramanathapuram,
+      Villupuram -> Viluppuram, Ooty/Nilgiris -> The Nilgiris, Tiruppattur -> Tirupathur,
+      Thiruvallur -> Tiruvallur, Thiruvannamalai -> Tiruvannamalai, Sivagangai -> Sivaganga,
+      Madras -> Chennai. Use LIKE matching on revenue_district or unit_name when unsure.
+  - id: rates
+    rule: >
+      NEVER add or average published rates (rate_per_lakh, ipc_rate_per_lakh, sll_rate_per_lakh)
+      across units or heads. To get a rate for a combined area (a revenue district, or any group
+      of units) compute SUM(cases) / SUM(projected_population_lakhs) from fact_unit_year, using
+      only units whose population is NOT NULL. For a single crime head (e.g. murder per lakh),
+      join fact_ipc_crime to fact_unit_year on year_key AND police_unit_key and divide
+      SUM(incidence) by SUM(projected_population_lakhs). For the STATE rate use the published
+      dim_year.state_ipc_rate_per_lakh / state_sll_rate_per_lakh. Rates are "per lakh" (100,000).
+  - id: population_comparability
+    rule: >
+      Population figures come from different sources: 2019 is a projection from the 2011 Census
+      (state 816.5 lakh); 2020 onwards are Directorate of Public Health projections
+      (state ~764-829 lakh). Rate changes between 2019 and later years partly reflect this, not
+      crime. In 2020 the units' populations add up to more than the state total (859.9 vs 829.2),
+      so 2020 rates for districts that were split in 2020 may be understated. Mention these
+      caveats when comparing rates across years.
+  - id: per_capita_vs_counts
+    rule: >
+      Big cities have more cases partly because more people live there. When the user asks which
+      area is "most dangerous", "safest" or "worst", prefer the rate per lakh and say so; show
+      the count as well when helpful.
+  - id: new_units_and_boundaries
+    rule: >
+      Some units only exist from a later year (see dim_police_unit.first_year): Chengalpattu,
+      Kallakurichi, Ranipet, Tenkasi, Tirupathur (2020), Avadi and Tambaram (2022),
+      Mayiladuthurai (2023). Their parent areas lost territory at the same time, so year-on-year
+      changes for those areas partly reflect boundary changes, not crime. Mention this when relevant.
+  - id: heads_not_every_year
+    rule: >
+      Hit-and-run / other road accidents are only split from 2021 (dim_year.hit_and_run_split_available).
+      'Rioting: vigilantes' only exists in 2019-2020. A head missing in a year means
+      "not published", not zero.
+  - id: covid_years
+    rule: >
+      2020 (891,700) and 2021 (322,852) totals are far higher than other years almost entirely
+      because of 'Other IPC crimes' (750,300 in 2020; 158,695 in 2021), most likely COVID-period
+      lockdown-violation cases. When comparing totals across years, point this out and consider
+      showing figures excluding 'other_ipc_crimes'.
+  - id: data_quality_2019_2020
+    rule: >
+      In the 2019 and 2020 reports some published subtotals (human body, miscellaneous) do not
+      equal the sum of their parts (see dim_year.data_quality_note). Use the published subtotal
+      row for group-level questions and mention the caveat if the user compares parts with totals.

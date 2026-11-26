@@ -1,0 +1,19 @@
+# Corrections to PRINTED population figures (Table 1.4/1.5), with evidence.
+#
+# 2019: for units 28-35 the printed population column is shuffled. Proof:
+#   - each unit's published rate implies population = cases / rate, and those implied values
+#     are EXACTLY the 8 printed values, in a different order (a permutation);
+#   - the printed values are implausible (e.g. Thiruvallur 5.65 lakh, Thirunelveli City 29.13 lakh);
+#   - rows outside 28-35 agree with their rates to rounding precision.
+# So the rates were calculated with the right populations and only the printed column is wrong.
+# We use the implied value and keep the printed one for traceability.
+
+2019:
+  Thirunelveli:      {printed: 19.68, corrected: 29.13}
+  Thirunelveli City: {printed: 29.13, corrected: 5.65}
+  Thiruvallur:       {printed: 5.65,  corrected: 14.90}
+  Thiruvannamalai:   {printed: 23.10, corrected: 27.94}
+  Thiruvarur:        {printed: 4.87,  corrected: 14.35}
+  Thoothukudi:       {printed: 14.90, corrected: 19.68}
+  Tiruppur:          {printed: 27.94, corrected: 23.10}
+  Tiruppur City:     {printed: 14.35, corrected: 4.87}

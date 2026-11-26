@@ -1,0 +1,212 @@
+# KPI definitions: the standard way to calculate each business measure.
+# The agent retrieves the relevant KPIs for a question and follows the SQL pattern.
+# {placeholders} are filled in by the agent from the question.
+
+kpis:
+  - id: total_ipc_crimes
+    name: Total IPC crimes (registered cases)
+    synonyms: [total crimes, all crimes, crime count, number of FIRs, total cases]
+    definition: Sum of incidence for the grand-total crime head.
+    sql: |
+      SELECT SUM(f.incidence) AS total_ipc_crimes
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = {year}
+
+  - id: cases_by_head
+    name: Cases for a crime head
+    synonyms: [number of murders, thefts, how many cases of]
+    definition: Sum of incidence for one crime head (a total head already includes its parts).
+    sql: |
+      SELECT SUM(f.incidence) AS cases
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = '{crime_head_code}' AND f.year_key = {year}
+
+  - id: yoy_change_pct
+    name: Year-on-year change (%)
+    synonyms: [growth, increase, decrease, change from last year, trend]
+    definition: (cases this year - cases previous year) / cases previous year x 100.
+    caveats: >
+      Check dim_police_unit.first_year and boundary_note for the area, and the covid_years rule.
+      Use NULLIF to avoid dividing by zero.
+    sql: |
+      WITH y AS (
+        SELECT f.year_key, SUM(f.incidence) AS cases
+        FROM dw.fact_ipc_crime f
+        JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+        WHERE h.crime_head_code = '{crime_head_code}'
+        GROUP BY f.year_key
+      )
+      SELECT year_key, cases,
+             100.0 * (cases - LAG(cases) OVER (ORDER BY year_key))
+                   / NULLIF(LAG(cases) OVER (ORDER BY year_key), 0) AS yoy_change_pct
+      FROM y ORDER BY year_key
+
+  - id: share_of_total
+    name: Share of all IPC crimes (%)
+    synonyms: [percentage of crimes, proportion, share, contribution]
+    definition: Cases of a head / total IPC crimes x 100, for the same year and area.
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN h.crime_head_code = '{crime_head_code}' THEN f.incidence END)
+                   / NULLIF(SUM(CASE WHEN h.crime_head_code = 'total_cognizable_ipc'
+                                     THEN f.incidence END), 0) AS share_pct
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE f.year_key = {year}
+
+  - id: breakdown_of_head
+    name: Breakdown of a total into its parts
+    synonyms: [breakdown, split, composition, types of, categories of]
+    definition: Incidence for every child of one parent head (no double counting).
+    sql: |
+      SELECT h.crime_head_name, SUM(f.incidence) AS cases
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.parent_code = '{parent_code}' AND f.year_key = {year}
+      GROUP BY h.crime_head_name ORDER BY cases DESC
+
+  - id: crime_group_breakdown
+    name: Crimes by crime group
+    synonyms: [by category, crime groups, types of crime overall]
+    definition: Incidence for the level-1 groups (human body, property, ...), which add up to the total.
+    sql: |
+      SELECT h.crime_head_name, SUM(f.incidence) AS cases
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.hierarchy_level = 1 AND f.year_key = {year}
+      GROUP BY h.crime_head_name ORDER BY cases DESC
+
+  - id: district_ranking
+    name: Ranking of districts
+    synonyms: [which district, top districts, worst districts, highest, lowest]
+    definition: Cases per revenue district (district + city police combined), railway/special excluded.
+    sql: |
+      SELECT TOP {n} u.revenue_district, SUM(f.incidence) AS cases
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = '{crime_head_code}' AND f.year_key = {year}
+        AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases DESC
+
+  - id: published_crime_rate
+    name: Crime rate per lakh population for one unit and head (as published)
+    synonyms: [crime rate, rate per lakh, per capita, per 100000]
+    definition: The published rate for ONE police unit, head and year. Not available for combined areas.
+    sql: |
+      SELECT u.unit_name, f.rate_per_lakh
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = '{crime_head_code}' AND f.year_key = {year}
+        AND u.unit_type IN ('district', 'city_commissionerate')
+      ORDER BY f.rate_per_lakh DESC
+
+  - id: victims_per_case
+    name: Victims per case
+    synonyms: [victims per incident, average victims]
+    definition: SUM(victims) / SUM(incidence), only for heads that have a victims column.
+    sql: |
+      SELECT 1.0 * SUM(f.victims) / NULLIF(SUM(f.incidence), 0) AS victims_per_case
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = '{crime_head_code}' AND f.year_key = {year}
+        AND f.victims IS NOT NULL
+
+  # --- Population-based KPIs (fact_unit_year, Tables 1.4 / 1.5) ---
+
+  - id: state_crime_rate
+    name: State crime rate per lakh (published)
+    synonyms: [Tamil Nadu crime rate, state crime rate, crime per lakh in TN]
+    definition: The report's own state-level IPC and SLL rates.
+    sql: |
+      SELECT year_key, state_ipc_rate_per_lakh, state_sll_rate_per_lakh, state_population_lakhs
+      FROM dw.dim_year ORDER BY year_key
+
+  - id: district_crime_rate
+    name: IPC crime rate per lakh for a revenue district
+    synonyms: [crime rate in Coimbatore, crime per lakh, per capita crime, crime per 100000]
+    definition: >
+      SUM(ipc_cases) / SUM(population) over all units of the revenue district (district police
+      + city police). Railway/special units have no population and are excluded.
+    sql: |
+      SELECT u.revenue_district,
+             SUM(y.ipc_cases) AS ipc_cases,
+             SUM(y.projected_population_lakhs) AS population_lakhs,
+             SUM(y.ipc_cases) / NULLIF(SUM(y.projected_population_lakhs), 0) AS ipc_rate_per_lakh
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = {year} AND u.revenue_district = '{revenue_district}'
+        AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district
+
+  - id: district_rate_ranking
+    name: Ranking of districts by crime rate
+    synonyms: [most dangerous district, safest district, highest crime rate, lowest crime rate]
+    definition: All revenue districts ranked by IPC cases per lakh population.
+    caveats: Districts with new or changed boundaries (see boundary_note) may not be comparable.
+    sql: |
+      SELECT TOP {n} u.revenue_district,
+             SUM(y.ipc_cases) AS ipc_cases,
+             SUM(y.ipc_cases) / NULLIF(SUM(y.projected_population_lakhs), 0) AS ipc_rate_per_lakh
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = {year} AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district
+      ORDER BY ipc_rate_per_lakh DESC
+
+  - id: head_rate_by_district
+    name: Rate per lakh for one crime head, by district
+    synonyms: [murder rate, theft rate, rape rate per lakh, per capita murders]
+    definition: >
+      SUM(incidence of the head) / SUM(population), joining fact_ipc_crime to fact_unit_year on
+      year AND unit. Only units with a population count, on both sides of the division.
+    sql: |
+      SELECT TOP {n} u.revenue_district,
+             SUM(f.incidence) AS cases,
+             SUM(f.incidence) / NULLIF(SUM(y.projected_population_lakhs), 0) AS rate_per_lakh
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.fact_unit_year y
+        ON y.year_key = f.year_key AND y.police_unit_key = f.police_unit_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = '{crime_head_code}' AND f.year_key = {year}
+        AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district
+      ORDER BY rate_per_lakh DESC
+
+  - id: crime_rate_trend
+    name: Crime rate trend over years for an area
+    synonyms: [has the crime rate gone up, rate trend, crime rate over time]
+    definition: IPC rate per lakh for each year, for one revenue district.
+    caveats: See the population_comparability and covid_years rules.
+    sql: |
+      SELECT y.year_key,
+             SUM(y.ipc_cases) / NULLIF(SUM(y.projected_population_lakhs), 0) AS ipc_rate_per_lakh
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE u.revenue_district = '{revenue_district}' AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY y.year_key ORDER BY y.year_key
+
+  - id: sll_cases
+    name: Special and Local Laws (SLL) cases
+    synonyms: [SLL, special laws, local laws, prohibition cases, non-IPC crimes]
+    definition: Cases under special and local laws, from fact_unit_year (not part of IPC figures).
+    sql: |
+      SELECT u.revenue_district, SUM(y.sll_cases) AS sll_cases,
+             SUM(CASE WHEN y.projected_population_lakhs IS NOT NULL THEN y.sll_cases END)
+               / NULLIF(SUM(y.projected_population_lakhs), 0) AS sll_rate_per_lakh
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = {year} AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY sll_cases DESC
+
+  - id: total_cognizable_crimes
+    name: All cognizable crimes (IPC + SLL)
+    synonyms: [total crimes including special laws, IPC and SLL, all registered crimes]
+    definition: ipc_cases + sll_cases, summed over all units (including railway and special units).
+    sql: |
+      SELECT year_key, SUM(ipc_cases) AS ipc, SUM(sll_cases) AS sll,
+             SUM(ipc_cases + sll_cases) AS total_cognizable
+      FROM dw.fact_unit_year GROUP BY year_key ORDER BY year_key

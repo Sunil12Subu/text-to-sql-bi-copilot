@@ -1,9 +1,14 @@
 """Reconciliation checks for the extracted Table 1.7 data. Stops the pipeline on any failure.
 
 Checks, for every year:
+  Table 1.7 (crime heads)
   1. Mapping   - every table column is linked to exactly one master crime-head code.
   2. Hierarchy - every subtotal equals the sum of its children, for every unit and the total row.
   3. Units     - the police units add up to the report's own total row, for every crime head.
+  Tables 1.4 / 1.5 (unit totals and population)
+  4. Cross-check - each unit's IPC total equals its Table 1.7 grand total (two tables agree).
+  5. Totals      - units add up to the TOTAL row (cases exactly; population to rounding).
+  6. Rates       - cases / population matches the published rate (after documented corrections).
 
 Usage:
     uv run python etl/validate.py            # all years
@@ -81,6 +86,47 @@ def validate_year(year: int, master: dict[str, dict]) -> list[str]:
     return problems
 
 
+POPULATION_ROUNDING = 0.6   # lakhs: units' populations are rounded, so their sum can drift
+RATE_POPULATION_TOLERANCE = 0.06  # lakhs: populations are printed with 1-2 decimals
+
+
+def validate_unit_totals(year: int) -> list[str]:
+    corrections = (yaml.safe_load((MAPPINGS / "population_corrections.yaml")
+                                  .read_text(encoding="utf-8")) or {}).get(year, {})
+    with (INTERIM / f"unit_totals_{year}.csv").open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    units = [r for r in rows if r["unit_raw"] not in TOTAL_ROW_NAMES]
+    total = next(r for r in rows if r["unit_raw"] in TOTAL_ROW_NAMES)
+    t17, _ = load_values(year)
+    problems = []
+
+    for r in units:
+        # 4) Table 1.4 and Table 1.7 must agree on each unit's IPC total
+        expected = t17.get((r["unit_raw"], "total_cognizable_ipc"))
+        if float(r["ipc_cases"]) != expected:
+            problems.append(f"cross_check: {r['unit_raw']} / total_cognizable_ipc = "
+                            f"{r['ipc_cases']} in Table 1.4 but {expected} in Table 1.7")
+        # 6) The published rate must match cases / population
+        population = corrections.get(r["unit_raw"], {}).get("corrected",
+                                                            float(r["population_lakhs"] or 0))
+        for cases, rate in (("ipc_cases", "ipc_rate"), ("sll_cases", "sll_rate")):
+            if population and float(r[rate] or 0):
+                implied = float(r[cases]) / float(r[rate])
+                if abs(implied - population) > RATE_POPULATION_TOLERANCE:
+                    problems.append(f"rates: {r['unit_raw']} / {rate} = {r[rate]} implies "
+                                    f"population {implied:.2f}, table says {population}")
+
+    # 5) Units add up to the TOTAL row
+    for col in ("ipc_cases", "sll_cases", "population_lakhs"):
+        units_sum = sum(float(r[col] or 0) for r in units)
+        allowed = POPULATION_ROUNDING if col == "population_lakhs" else 0
+        if abs(units_sum - float(total[col])) > allowed:
+            problems.append(
+                f"unit_totals: STATE / {col} = {total[col]}, units sum to {units_sum:.2f}"
+            )
+    return problems
+
+
 def is_known(problem: str, year: int, known: list[dict]) -> bool:
     """True if the problem matches an entry in known_source_issues.yaml."""
     check, _, detail = problem.partition(": ")
@@ -95,7 +141,7 @@ if __name__ == "__main__":
     known = yaml.safe_load((MAPPINGS / "known_source_issues.yaml").read_text(encoding="utf-8"))
     failed = False
     for y in [int(a) for a in sys.argv[1:]] or [2019, 2020, 2021, 2022, 2023]:
-        problems = validate_year(y, master)
+        problems = validate_year(y, master) + validate_unit_totals(y)
         warnings = [p for p in problems if is_known(p, y, known)]
         errors = [p for p in problems if p not in warnings]
         status = "OK" if not errors else f"FAILED: {len(errors)} problem(s)"

@@ -16,7 +16,7 @@ PROCESSED = Path("data/processed")
 MAX_PARAMETERS = 2000  # SQL Server allows at most 2,100 parameters per statement
 
 # Load order matters: dimensions before the fact table that points at them
-TABLES = ["dim_year", "dim_police_unit", "dim_crime_head", "fact_ipc_crime"]
+TABLES = ["dim_year", "dim_police_unit", "dim_crime_head", "fact_ipc_crime", "fact_unit_year"]
 
 
 def read_csv(name: str) -> pd.DataFrame:

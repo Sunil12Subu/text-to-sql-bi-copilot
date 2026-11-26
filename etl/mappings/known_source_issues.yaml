@@ -34,3 +34,13 @@
     The 2019 Table 1.7 shows "Offences against the State (Total)" = 8 (sedition 4 + others 4),
     but the report's own Table 1.2 shows 4 in total, and the grand total (168,116) matches 4.
     The 4-case gap sits in Chennai (1), Salem City (2) and Thirunelveli City (1).
+
+# --- Tables 1.4 / 1.5 (unit totals and population) ---
+- year: 2020
+  check: unit_totals
+  code: population_lakhs
+  reason: >
+    The 2020 units' populations add up to 859.9 lakh, but the published state total is 829.2
+    lakh. Each unit's rate matches its own printed population, so unit-level rates are
+    consistent; the state rate (1,075.4) uses 829.2. Likely the parent districts of the new
+    2020 districts kept their old population.

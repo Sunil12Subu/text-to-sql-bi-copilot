@@ -1,6 +1,6 @@
-year_key,year,hit_and_run_split_available,data_quality_note
-2019,2019,False,"Published subtotals differ from the sum of their parts for: human_body_total, miscellaneous_total, public_tranquility_total, total_cognizable_ipc"
-2020,2020,False,"Published subtotals differ from the sum of their parts for: human_body_total, miscellaneous_total"
-2021,2021,True,
-2022,2022,True,
-2023,2023,True,
+year_key,year,state_population_lakhs,state_ipc_rate_per_lakh,state_sll_rate_per_lakh,hit_and_run_split_available,data_quality_note
+2019,2019,816.49,205.9,351.5,False,"Known problems in the published report (see etl/mappings/known_source_issues.yaml): human_body_total, miscellaneous_total, public_tranquility_total, total_cognizable_ipc"
+2020,2020,829.2,1075.4,586.1,False,"Known problems in the published report (see etl/mappings/known_source_issues.yaml): human_body_total, miscellaneous_total, population_lakhs"
+2021,2021,764.79,422.1,567.3,True,
+2022,2022,767.1,252.8,364.4,True,
+2023,2023,769.4,264.9,436.5,True,
