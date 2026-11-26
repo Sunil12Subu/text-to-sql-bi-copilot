@@ -1,0 +1,1001 @@
+# Master list of IPC crime heads (Table 1.7, Crime Review - Tamil Nadu).
+# This file becomes dim_crime_head in the warehouse.
+#
+# code         : stable ID used everywhere else (never rename once data is loaded)
+# name         : clean display name
+# ipc_sections : IPC sections as printed in the report
+# crime_group  : top-level group from the report's header
+# parent       : the total this head rolls up into (null = top of the tree)
+# is_total     : true if this row is a SUBTOTAL of its children.
+#                Never add a total to its own children - that double counts!
+# seq_2023     : position in the 2023 table (traceability back to the PDF)
+#
+# Drafted by Claude from crime_heads_2023.draft.yaml; reviewed by: <your name, date>
+crime_heads:
+- code: murder
+  name: Murder
+  ipc_sections: '302'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 1
+- code: culpable_homicide
+  name: Culpable homicide not amounting to murder
+  ipc_sections: '304'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 2
+- code: death_by_negligence_total
+  name: Causing death by negligence (total)
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: true
+  seq_2023: 3
+- code: negligence_road_accidents_total
+  name: Deaths due to negligence relating to road accidents (total)
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: death_by_negligence_total
+  is_total: true
+  seq_2023: 4
+- code: road_hit_and_run
+  name: 'Road accident deaths: hit and run'
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: negligence_road_accidents_total
+  is_total: false
+  seq_2023: 5
+- code: road_other_accidents
+  name: 'Road accident deaths: other than hit and run'
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: negligence_road_accidents_total
+  is_total: false
+  seq_2023: 6
+- code: negligence_rail_accidents
+  name: Deaths due to negligence relating to rail accidents
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: death_by_negligence_total
+  is_total: false
+  seq_2023: 7
+- code: medical_negligence
+  name: Deaths due to medical negligence
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: death_by_negligence_total
+  is_total: false
+  seq_2023: 8
+- code: negligence_civic_bodies
+  name: Deaths due to negligence of civic bodies
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: death_by_negligence_total
+  is_total: false
+  seq_2023: 9
+- code: other_negligence_deaths
+  name: Deaths due to other negligence
+  ipc_sections: 304-A
+  crime_group: Offences affecting the Human Body
+  parent: death_by_negligence_total
+  is_total: false
+  seq_2023: 10
+- code: dowry_deaths
+  name: Dowry deaths
+  ipc_sections: 304-B
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 11
+- code: abetment_of_suicide
+  name: Abetment of suicide
+  ipc_sections: 305, 306
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 12
+- code: attempt_to_murder
+  name: Attempt to commit murder
+  ipc_sections: '307'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 13
+- code: attempt_culpable_homicide
+  name: Attempt to commit culpable homicide
+  ipc_sections: '308'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 14
+- code: attempt_to_suicide
+  name: Attempt to commit suicide
+  ipc_sections: '309'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 15
+- code: miscarriage_infanticide
+  name: Miscarriage, infanticide, foeticide and abandonment
+  ipc_sections: 312-318
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 16
+- code: hurt_total
+  name: Hurt (total)
+  ipc_sections: 323-338
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: true
+  seq_2023: 17
+- code: simple_hurt_total
+  name: Simple hurt (total)
+  ipc_sections: 323-337
+  crime_group: Offences affecting the Human Body
+  parent: hurt_total
+  is_total: true
+  seq_2023: 18
+- code: simple_hurt
+  name: Voluntarily causing simple hurt
+  ipc_sections: 323 r/w 341/342
+  crime_group: Offences affecting the Human Body
+  parent: simple_hurt_total
+  is_total: false
+  seq_2023: 19
+- code: hurt_dangerous_weapons
+  name: Voluntarily causing hurt by dangerous weapons or means
+  ipc_sections: '324'
+  crime_group: Offences affecting the Human Body
+  parent: simple_hurt_total
+  is_total: false
+  seq_2023: 20
+- code: hurt_to_deter_public_servant
+  name: Voluntarily causing hurt/force to deter a public servant
+  ipc_sections: 332, 353
+  crime_group: Offences affecting the Human Body
+  parent: simple_hurt_total
+  is_total: false
+  seq_2023: 21
+- code: hurt_endangering_life
+  name: Causing hurt by act endangering life/safety of others
+  ipc_sections: 336, 337
+  crime_group: Offences affecting the Human Body
+  parent: simple_hurt_total
+  is_total: false
+  seq_2023: 22
+- code: other_simple_hurt
+  name: Other simple hurt
+  ipc_sections: 327, 328, 330, 334
+  crime_group: Offences affecting the Human Body
+  parent: simple_hurt_total
+  is_total: false
+  seq_2023: 23
+- code: grievous_hurt_total
+  name: Grievous hurt (total)
+  ipc_sections: 325-338
+  crime_group: Offences affecting the Human Body
+  parent: hurt_total
+  is_total: true
+  seq_2023: 24
+- code: grievous_hurt
+  name: Voluntarily causing grievous hurt
+  ipc_sections: '325'
+  crime_group: Offences affecting the Human Body
+  parent: grievous_hurt_total
+  is_total: false
+  seq_2023: 25
+- code: grievous_hurt_dangerous_weapons
+  name: Voluntarily causing grievous hurt by dangerous weapons or means
+  ipc_sections: '326'
+  crime_group: Offences affecting the Human Body
+  parent: grievous_hurt_total
+  is_total: false
+  seq_2023: 26
+- code: acid_attack
+  name: Acid attack
+  ipc_sections: 326A
+  crime_group: Offences affecting the Human Body
+  parent: grievous_hurt_total
+  is_total: false
+  seq_2023: 27
+- code: attempt_acid_attack
+  name: Attempt to acid attack
+  ipc_sections: 326B
+  crime_group: Offences affecting the Human Body
+  parent: grievous_hurt_total
+  is_total: false
+  seq_2023: 28
+- code: grievous_hurt_to_deter_public_servant
+  name: Voluntarily causing grievous hurt/force to deter a public servant
+  ipc_sections: 333, 353
+  crime_group: Offences affecting the Human Body
+  parent: grievous_hurt_total
+  is_total: false
+  seq_2023: 29
+- code: grievous_hurt_endangering_life
+  name: Causing grievous hurt by act endangering life/safety of others
+  ipc_sections: '338'
+  crime_group: Offences affecting the Human Body
+  parent: grievous_hurt_total
+  is_total: false
+  seq_2023: 30
+- code: other_grievous_hurt
+  name: Other grievous hurt
+  ipc_sections: 329, 331, 335
+  crime_group: Offences affecting the Human Body
+  parent: grievous_hurt_total
+  is_total: false
+  seq_2023: 31
+- code: wrongful_restraint
+  name: Wrongful restraint/confinement
+  ipc_sections: 341-348
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 32
+- code: assault_on_women_modesty_total
+  name: Assault on women with intent to outrage her modesty (total)
+  ipc_sections: 354-354D
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: true
+  seq_2023: 33
+- code: assault_on_women
+  name: Assault on women
+  ipc_sections: '354'
+  crime_group: Offences affecting the Human Body
+  parent: assault_on_women_modesty_total
+  is_total: false
+  seq_2023: 34
+- code: sexual_harassment_total
+  name: Sexual harassment (total)
+  ipc_sections: 354A
+  crime_group: Offences affecting the Human Body
+  parent: assault_on_women_modesty_total
+  is_total: true
+  seq_2023: 35
+- code: sexual_harassment_workplace
+  name: Sexual harassment at work or office premises
+  ipc_sections: 354A
+  crime_group: Offences affecting the Human Body
+  parent: sexual_harassment_total
+  is_total: false
+  seq_2023: 36
+- code: sexual_harassment_public_transport
+  name: Sexual harassment in public transport
+  ipc_sections: 354A
+  crime_group: Offences affecting the Human Body
+  parent: sexual_harassment_total
+  is_total: false
+  seq_2023: 37
+- code: sexual_harassment_shelter_homes
+  name: Sexual harassment in shelter homes for women and children
+  ipc_sections: 354A
+  crime_group: Offences affecting the Human Body
+  parent: sexual_harassment_total
+  is_total: false
+  seq_2023: 38
+- code: sexual_harassment_other_places
+  name: Sexual harassment at other places
+  ipc_sections: 354A
+  crime_group: Offences affecting the Human Body
+  parent: sexual_harassment_total
+  is_total: false
+  seq_2023: 39
+- code: assault_to_disrobe
+  name: Assault or use of criminal force on women with intent to disrobe
+  ipc_sections: 354B
+  crime_group: Offences affecting the Human Body
+  parent: assault_on_women_modesty_total
+  is_total: false
+  seq_2023: 40
+- code: voyeurism
+  name: Voyeurism
+  ipc_sections: 354C
+  crime_group: Offences affecting the Human Body
+  parent: assault_on_women_modesty_total
+  is_total: false
+  seq_2023: 41
+- code: stalking
+  name: Stalking
+  ipc_sections: 354D
+  crime_group: Offences affecting the Human Body
+  parent: assault_on_women_modesty_total
+  is_total: false
+  seq_2023: 42
+- code: kidnapping_abduction_total
+  name: Kidnapping and abduction (total)
+  ipc_sections: 363-369
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: true
+  seq_2023: 43
+- code: kidnapping_363_total
+  name: Kidnapping and abduction under Sec. 363 (total)
+  ipc_sections: '363'
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: true
+  seq_2023: 44
+- code: missing_children_kidnapped
+  name: Missing children deemed as kidnapped
+  ipc_sections: '363'
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_363_total
+  is_total: false
+  seq_2023: 45
+- code: other_kidnapping_363
+  name: Other kidnapping and abduction (Sec. 363)
+  ipc_sections: '363'
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_363_total
+  is_total: false
+  seq_2023: 46
+- code: kidnapping_for_begging
+  name: Kidnapping or maiming a minor for begging
+  ipc_sections: 363A
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: false
+  seq_2023: 47
+- code: kidnapping_to_murder
+  name: Kidnapping and abduction in order to murder
+  ipc_sections: '364'
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: false
+  seq_2023: 48
+- code: kidnapping_for_ransom
+  name: Kidnapping for ransom
+  ipc_sections: 364A
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: false
+  seq_2023: 49
+- code: kidnapping_women_for_marriage
+  name: Kidnapping and abduction of women to compel her for marriage
+  ipc_sections: '366'
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: false
+  seq_2023: 50
+- code: procuration_of_minor_girls
+  name: Procuration of minor girls
+  ipc_sections: 366A
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: false
+  seq_2023: 51
+- code: importation_of_girls
+  name: Importation of girls from a foreign country
+  ipc_sections: 366B
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: false
+  seq_2023: 52
+- code: other_kidnapping
+  name: Other kidnapping and abduction
+  ipc_sections: 365, 367, 368, 369
+  crime_group: Offences affecting the Human Body
+  parent: kidnapping_abduction_total
+  is_total: false
+  seq_2023: 53
+- code: human_trafficking
+  name: Human trafficking
+  ipc_sections: '370'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 54
+- code: exploitation_of_trafficked_person
+  name: Exploitation of a trafficked person
+  ipc_sections: 370A
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 55
+- code: selling_minors_for_prostitution
+  name: Selling of minors for prostitution
+  ipc_sections: '372'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 56
+- code: buying_minors_for_prostitution
+  name: Buying of minors for prostitution
+  ipc_sections: '373'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 57
+- code: rape
+  name: Rape
+  ipc_sections: '376'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 58
+- code: attempt_to_rape
+  name: Attempt to commit rape
+  ipc_sections: 376/511
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 59
+- code: unnatural_offences
+  name: Unnatural offences
+  ipc_sections: '377'
+  crime_group: Offences affecting the Human Body
+  parent: human_body_total
+  is_total: false
+  seq_2023: 60
+- code: human_body_total
+  name: Offences affecting the human body (total)
+  ipc_sections: null
+  crime_group: Offences affecting the Human Body
+  parent: total_cognizable_ipc
+  is_total: true
+  seq_2023: 61
+- code: sedition
+  name: Sedition
+  ipc_sections: 124A
+  crime_group: Offences against the State
+  parent: against_state_total
+  is_total: false
+  seq_2023: 62
+- code: other_offences_against_state
+  name: Other offences against the State
+  ipc_sections: 121, 121A, 122, 123
+  crime_group: Offences against the State
+  parent: against_state_total
+  is_total: false
+  seq_2023: 63
+- code: against_state_total
+  name: Offences against the State (total)
+  ipc_sections: null
+  crime_group: Offences against the State
+  parent: total_cognizable_ipc
+  is_total: true
+  seq_2023: 64
+- code: unlawful_assembly
+  name: Unlawful assembly
+  ipc_sections: 143, 144, 145
+  crime_group: Offences against Public Tranquility
+  parent: public_tranquility_total
+  is_total: false
+  seq_2023: 65
+- code: rioting_total
+  name: Rioting (total)
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: public_tranquility_total
+  is_total: true
+  seq_2023: 66
+- code: rioting_communal_religious
+  name: 'Rioting: Communal/religious'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 67
+- code: rioting_sectarian
+  name: 'Rioting: Sectarian'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 68
+- code: rioting_industrial
+  name: 'Rioting: Industrial'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 69
+- code: rioting_political
+  name: 'Rioting: Political'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 70
+- code: rioting_caste_conflict
+  name: 'Rioting: Caste conflict'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 71
+- code: rioting_agrarian
+  name: 'Rioting: Agrarian'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 72
+- code: rioting_students
+  name: 'Rioting: Students'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 73
+- code: rioting_money_dispute
+  name: 'Rioting: Money dispute'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 74
+- code: rioting_water_dispute
+  name: 'Rioting: Water dispute'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 75
+- code: rioting_land_property_dispute
+  name: 'Rioting: Land/property dispute'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 76
+- code: rioting_family_disputes
+  name: 'Rioting: Family disputes'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 77
+- code: rioting_enmity_rivalry
+  name: 'Rioting: Enmity/rivalry'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 78
+- code: rioting_electricity_disputes
+  name: 'Rioting: Electricity/power supply disputes'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 79
+- code: rioting_aandolan_morcha
+  name: 'Rioting: While in aandolan/morcha'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 80
+- code: rioting_attacks_on_police_govt_servants
+  name: 'Rioting: Rioting/attacks on police or government servants'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 81
+- code: rioting_other
+  name: 'Rioting: Other rioting'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: 82
+- code: promoting_enmity_total
+  name: Offences promoting enmity between different groups (total)
+  ipc_sections: 153A, 153AA, 153B
+  crime_group: Offences against Public Tranquility
+  parent: public_tranquility_total
+  is_total: true
+  seq_2023: 83
+- code: promoting_enmity
+  name: Promoting enmity between groups
+  ipc_sections: 153A, 153AA
+  crime_group: Offences against Public Tranquility
+  parent: promoting_enmity_total
+  is_total: false
+  seq_2023: 84
+- code: imputations_prejudicial_to_nation
+  name: Imputations, assertions prejudicial to national integration
+  ipc_sections: 153B
+  crime_group: Offences against Public Tranquility
+  parent: promoting_enmity_total
+  is_total: false
+  seq_2023: 85
+- code: affray
+  name: Affray
+  ipc_sections: 159, 160
+  crime_group: Offences against Public Tranquility
+  parent: public_tranquility_total
+  is_total: false
+  seq_2023: 86
+- code: public_tranquility_total
+  name: Offences against public tranquility (total)
+  ipc_sections: null
+  crime_group: Offences against Public Tranquility
+  parent: total_cognizable_ipc
+  is_total: true
+  seq_2023: 87
+- code: theft_total
+  name: Theft (total)
+  ipc_sections: '379'
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: true
+  seq_2023: 88
+- code: motor_vehicle_theft
+  name: Auto/motor vehicle theft
+  ipc_sections: '379'
+  crime_group: Offences against Property
+  parent: theft_total
+  is_total: false
+  seq_2023: 89
+- code: other_theft
+  name: Other thefts
+  ipc_sections: '379'
+  crime_group: Offences against Property
+  parent: theft_total
+  is_total: false
+  seq_2023: 90
+- code: burglary_total
+  name: Burglary (total)
+  ipc_sections: 454-460 r/w 380
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: true
+  seq_2023: 91
+- code: burglary_day
+  name: 'Burglary: day time'
+  ipc_sections: 454-460 r/w 380
+  crime_group: Offences against Property
+  parent: burglary_total
+  is_total: false
+  seq_2023: 92
+- code: burglary_night
+  name: 'Burglary: night'
+  ipc_sections: 454-460 r/w 380
+  crime_group: Offences against Property
+  parent: burglary_total
+  is_total: false
+  seq_2023: 93
+- code: extortion
+  name: Extortion and blackmailing
+  ipc_sections: 384-389
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: false
+  seq_2023: 94
+- code: robbery
+  name: Robbery
+  ipc_sections: 392, 394, 397
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: false
+  seq_2023: 95
+- code: attempt_dacoity_robbery
+  name: Attempt to commit dacoity/robbery
+  ipc_sections: 393, 398
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: false
+  seq_2023: 96
+- code: dacoity_total
+  name: Dacoity (total)
+  ipc_sections: 395-397
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: true
+  seq_2023: 97
+- code: dacoity
+  name: Dacoity
+  ipc_sections: 395, 397
+  crime_group: Offences against Property
+  parent: dacoity_total
+  is_total: false
+  seq_2023: 98
+- code: dacoity_with_murder
+  name: Dacoity with murder
+  ipc_sections: '396'
+  crime_group: Offences against Property
+  parent: dacoity_total
+  is_total: false
+  seq_2023: 99
+- code: preparation_for_dacoity
+  name: Making preparation and assembly for committing dacoity
+  ipc_sections: 399, 402
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: false
+  seq_2023: 100
+- code: criminal_misappropriation
+  name: Criminal misappropriation
+  ipc_sections: 403, 404
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: false
+  seq_2023: 101
+- code: criminal_breach_of_trust
+  name: Criminal breach of trust
+  ipc_sections: 406-409
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: false
+  seq_2023: 102
+- code: stolen_property
+  name: Dishonestly receiving/dealing in stolen property
+  ipc_sections: 411-414
+  crime_group: Offences against Property
+  parent: property_total
+  is_total: false
+  seq_2023: 103
+- code: property_total
+  name: Offences against property (total)
+  ipc_sections: null
+  crime_group: Offences against Property
+  parent: total_cognizable_ipc
+  is_total: true
+  seq_2023: 104
+- code: counterfeiting_total
+  name: Counterfeiting (total)
+  ipc_sections: null
+  crime_group: Offences relating to Documents & Property Marks
+  parent: documents_total
+  is_total: true
+  seq_2023: 105
+- code: counterfeit_coin
+  name: Counterfeit coin
+  ipc_sections: 231-235, 237-240, 242-254
+  crime_group: Offences relating to Documents & Property Marks
+  parent: counterfeiting_total
+  is_total: false
+  seq_2023: 106
+- code: counterfeit_govt_stamp
+  name: Counterfeiting government stamp
+  ipc_sections: 255-260
+  crime_group: Offences relating to Documents & Property Marks
+  parent: counterfeiting_total
+  is_total: false
+  seq_2023: 107
+- code: counterfeit_seal_or_mark
+  name: Counterfeiting of seal or mark
+  ipc_sections: 472, 473
+  crime_group: Offences relating to Documents & Property Marks
+  parent: counterfeiting_total
+  is_total: false
+  seq_2023: 108
+- code: counterfeit_currency
+  name: Counterfeit currency and bank notes
+  ipc_sections: 489A-489E
+  crime_group: Offences relating to Documents & Property Marks
+  parent: counterfeiting_total
+  is_total: false
+  seq_2023: 109
+- code: forgery_cheating_fraud_total
+  name: Forgery, cheating and fraud (total)
+  ipc_sections: null
+  crime_group: Offences relating to Documents & Property Marks
+  parent: documents_total
+  is_total: true
+  seq_2023: 110
+- code: fraud_total
+  name: Fraud (total)
+  ipc_sections: 420 r/w 465, 468-471
+  crime_group: Offences relating to Documents & Property Marks
+  parent: forgery_cheating_fraud_total
+  is_total: true
+  seq_2023: 111
+- code: fraud_bank
+  name: 'Fraud: bank'
+  ipc_sections: 420 r/w 465, 468-471
+  crime_group: Offences relating to Documents & Property Marks
+  parent: fraud_total
+  is_total: false
+  seq_2023: 112
+- code: fraud_atm
+  name: 'Fraud: ATMs'
+  ipc_sections: 420 r/w 465, 468-471
+  crime_group: Offences relating to Documents & Property Marks
+  parent: fraud_total
+  is_total: false
+  seq_2023: 113
+- code: fraud_credit_debit_card
+  name: 'Fraud: credit/debit card'
+  ipc_sections: 420 r/w 465, 468-471
+  crime_group: Offences relating to Documents & Property Marks
+  parent: fraud_total
+  is_total: false
+  seq_2023: 114
+- code: fraud_other
+  name: Other frauds
+  ipc_sections: 420 r/w 465, 468-471
+  crime_group: Offences relating to Documents & Property Marks
+  parent: fraud_total
+  is_total: false
+  seq_2023: 115
+- code: cheating
+  name: Cheating
+  ipc_sections: '420'
+  crime_group: Offences relating to Documents & Property Marks
+  parent: forgery_cheating_fraud_total
+  is_total: false
+  seq_2023: 116
+- code: forgery
+  name: Forgery
+  ipc_sections: 467-469, 471, 474
+  crime_group: Offences relating to Documents & Property Marks
+  parent: forgery_cheating_fraud_total
+  is_total: false
+  seq_2023: 117
+- code: documents_total
+  name: Offences relating to documents & property marks (total)
+  ipc_sections: null
+  crime_group: Offences relating to Documents & Property Marks
+  parent: total_cognizable_ipc
+  is_total: true
+  seq_2023: 118
+- code: election_offences
+  name: Offences relating to elections
+  ipc_sections: 171E-171I
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 119
+- code: disobedience_of_public_servant_order
+  name: Disobedience to order duly promulgated by public servant
+  ipc_sections: '188'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 120
+- code: harbouring_offender
+  name: Harbouring an offender
+  ipc_sections: 212, 216, 216A
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 121
+- code: adulteration_food_drugs
+  name: Adulteration or sale of adulterated food/drugs
+  ipc_sections: 272-276
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 122
+- code: rash_driving_total
+  name: Rash driving on public way (total)
+  ipc_sections: '279'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: true
+  seq_2023: 123
+- code: rash_driving
+  name: Rash driving on public way
+  ipc_sections: 279, 279 r/w 336
+  crime_group: Miscellaneous IPC Crimes
+  parent: rash_driving_total
+  is_total: false
+  seq_2023: 124
+- code: hurt_by_rash_driving
+  name: Causing hurt by rash/negligent driving
+  ipc_sections: 279 r/w 337
+  crime_group: Miscellaneous IPC Crimes
+  parent: rash_driving_total
+  is_total: false
+  seq_2023: 125
+- code: grievous_hurt_by_rash_driving
+  name: Causing grievous hurt by rash/negligent driving
+  ipc_sections: 279 r/w 338
+  crime_group: Miscellaneous IPC Crimes
+  parent: rash_driving_total
+  is_total: false
+  seq_2023: 126
+- code: obstruction_on_public_way
+  name: Obstruction on public way
+  ipc_sections: '283'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 127
+- code: obscene_books_objects
+  name: Sale of obscene books/objects
+  ipc_sections: 292, 293
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 128
+- code: obscene_acts
+  name: Obscene acts and songs at public places
+  ipc_sections: '294'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 129
+- code: offences_relating_to_religion
+  name: Offences relating to religion
+  ipc_sections: 295-297
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 130
+- code: cheating_by_impersonation
+  name: Cheating by impersonation
+  ipc_sections: '419'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 131
+- code: mischief
+  name: Offences related to mischief
+  ipc_sections: 428-433
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 132
+- code: arson
+  name: Arson
+  ipc_sections: 435, 436, 438
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 133
+- code: criminal_trespass
+  name: Criminal trespass
+  ipc_sections: 447-452
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 134
+- code: cruelty_by_husband_or_relatives
+  name: Cruelty by husband or his relatives
+  ipc_sections: 498A
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 135
+- code: false_news_rumours
+  name: Circulating false/fake news or rumours
+  ipc_sections: '505'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 136
+- code: criminal_intimidation
+  name: Criminal intimidation
+  ipc_sections: '506'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 137
+- code: insult_to_modesty_of_women
+  name: Insult to the modesty of women
+  ipc_sections: '509'
+  crime_group: Miscellaneous IPC Crimes
+  parent: miscellaneous_total
+  is_total: false
+  seq_2023: 138
+- code: miscellaneous_total
+  name: Miscellaneous IPC crimes (total)
+  ipc_sections: null
+  crime_group: Miscellaneous IPC Crimes
+  parent: total_cognizable_ipc
+  is_total: true
+  seq_2023: 139
+- code: other_ipc_crimes
+  name: Other IPC crimes
+  ipc_sections: null
+  crime_group: Miscellaneous IPC Crimes
+  parent: total_cognizable_ipc
+  is_total: false
+  seq_2023: 140
+- code: total_cognizable_ipc
+  name: Total cognizable IPC crimes
+  ipc_sections: null
+  crime_group: All IPC crimes
+  parent: null
+  is_total: true
+  seq_2023: 141
