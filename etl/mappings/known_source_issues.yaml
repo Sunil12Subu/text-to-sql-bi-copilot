@@ -1,0 +1,36 @@
+# Mismatches that exist in the PUBLISHED REPORTS themselves, not in our extraction.
+# etl/validate.py reports these as warnings instead of failures. Every entry needs evidence.
+
+- year: 2019
+  check: hierarchy
+  code: human_body_total
+  reason: >
+    The published "Offences affecting the Human Body (Total)" (57,333) is lower than the sum
+    of its listed heads (64,270). The same 57,333 appears in the report's own Table 1.2, so
+    the gap is in the publication. The grand total still reconciles with the group totals.
+- year: 2019
+  check: hierarchy
+  code: miscellaneous_total
+  reason: >
+    Published miscellaneous total (64,617) is higher than the sum of its listed heads
+    (62,582). Together with the human-body gap this suggests the 2019 report grouped some
+    heads differently from the column layout. Grand total reconciles.
+- year: 2019
+  check: hierarchy
+  code: public_tranquility_total
+  reason: Published unit totals differ from the sum of listed heads for 2 units.
+- year: 2020
+  check: hierarchy
+  code: human_body_total
+  reason: Same pattern as 2019 (published 52,235 vs listed heads 58,027). Grand total reconciles.
+- year: 2020
+  check: hierarchy
+  code: miscellaneous_total
+  reason: Same pattern as 2019 (published 60,522 vs listed heads 58,325). Grand total reconciles.
+- year: 2019
+  check: hierarchy
+  code: total_cognizable_ipc
+  reason: >
+    The 2019 Table 1.7 shows "Offences against the State (Total)" = 8 (sedition 4 + others 4),
+    but the report's own Table 1.2 shows 4 in total, and the grand total (168,116) matches 4.
+    The 4-case gap sits in Chennai (1), Salem City (2) and Thirunelveli City (1).

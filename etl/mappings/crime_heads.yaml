@@ -8,7 +8,8 @@
 # parent       : the total this head rolls up into (null = top of the tree)
 # is_total     : true if this row is a SUBTOTAL of its children.
 #                Never add a total to its own children - that double counts!
-# seq_2023     : position in the 2023 table (traceability back to the PDF)
+# seq_2023     : position in the 2023 table (traceability back to the PDF);
+#                null = head only published in earlier years
 #
 # Drafted by Claude from crime_heads_2023.draft.yaml; reviewed by: <your name, date>
 crime_heads:
@@ -579,6 +580,13 @@ crime_heads:
   parent: rioting_total
   is_total: false
   seq_2023: 81
+- code: rioting_vigilantes
+  name: 'Rioting: vigilantes'
+  ipc_sections: 147-151
+  crime_group: Offences against Public Tranquility
+  parent: rioting_total
+  is_total: false
+  seq_2023: null
 - code: rioting_other
   name: 'Rioting: Other rioting'
   ipc_sections: 147-151

@@ -1,0 +1,19 @@
+# Manual mapping decisions where automatic text matching is wrong or impossible.
+# Each one was confirmed with the numbers (see etl/validate.py), not just the header text.
+#
+# Format:  <year>: { <seq>: <crime-head code>, ... }
+# Use the code "_ignore" for a column that holds no usable data (give the reason).
+
+2019:
+  # The State block is printed in a different order in 2019: total first, then the parts.
+  # Confirmed: col 60 (8) = col 61 (4) + col 62 (4) in every unit.
+  60: against_state_total
+  61: sedition
+  62: other_offences_against_state
+  # Rioting motive "Vigilants" exists only in the 2019 and 2020 reports.
+  72: rioting_vigilantes
+
+2020:
+  # An extra heading-only column "Offences against State", zero for every unit.
+  60: _ignore
+  73: rioting_vigilantes

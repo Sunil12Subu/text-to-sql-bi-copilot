@@ -1,0 +1,581 @@
+year: 2019
+heads:
+- seq: 1
+  code: murder
+  score: 0.33
+  draft_header: Murder (Sec.302 IPC)
+- seq: 2
+  code: culpable_homicide
+  score: 0.6
+  draft_header: Offences affecting the Human Body | to Murder (Sec.304 IPC)
+- seq: 3
+  code: death_by_negligence_total
+  score: 1.0
+  draft_header: Causing Death by Negligence | (Sec.304-A IPC)
+- seq: 4
+  code: negligence_road_accidents_total
+  score: 0.5
+  draft_header: Offences affecting the Human Body | Causing Death by Negligence | Deaths due to Negligence relating to Road
+    Accidents | Deaths due to Negligence relating to Road Accidents (Total)
+- seq: 5
+  code: negligence_rail_accidents
+  score: 0.6
+  draft_header: Deaths due to Negligence relating | to Rail Accidents
+- seq: 6
+  code: medical_negligence
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Causing Death by Negligence | Deaths due to Medical Negligence
+- seq: 7
+  code: negligence_civic_bodies
+  score: 0.2
+  draft_header: Bodies
+- seq: 8
+  code: other_negligence_deaths
+  score: 0.6
+  draft_header: Causing Death by Negligence | Deaths due to other Negligence
+- seq: 9
+  code: dowry_deaths
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Dowry Deaths (Sec.304-B IPC)
+- seq: 10
+  code: abetment_of_suicide
+  score: 0.0
+  draft_header: IPC)
+- seq: 11
+  code: attempt_to_murder
+  score: 0.5
+  draft_header: Attempt to Commit Murder | (Sec.307 IPC)
+- seq: 12
+  code: attempt_culpable_homicide
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Attempt to commit Culpable | Homicide (Sec.308 IPC)
+- seq: 13
+  code: attempt_to_suicide
+  score: 0.25
+  draft_header: (Sec.309 IPC)
+- seq: 14
+  code: miscarriage_infanticide
+  score: 0.1
+  draft_header: and Abandonment (Sec.313 to 318
+- seq: 15
+  code: hurt_total
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Hurt
+- seq: 16
+  code: simple_hurt_total
+  score: 1.0
+  draft_header: Hurt | Simple Hurt | Simple Hurt (Total)
+- seq: 17
+  code: simple_hurt
+  score: 0.64
+  draft_header: Voluntarily Causing Simple Hurt | (Sec.323 r/w 341/342)
+- seq: 18
+  code: hurt_dangerous_weapons
+  score: 0.92
+  draft_header: Offences affecting the Human Body | Hurt | Simple Hurt | Voluntarily causing hurt by | Dangerous weapons or
+    means | (Sec.324 IPC)
+- seq: 19
+  code: hurt_to_deter_public_servant
+  score: 1.0
+  draft_header: Voluntarily Causing hurt/Force to | deter public servant from his duty | (Sec.332/353 IPC)
+- seq: 20
+  code: hurt_endangering_life
+  score: 0.71
+  draft_header: Simple Hurt | Causing Hurt by act endangering | life/safety of others (Sec.336/337)
+- seq: 21
+  code: other_simple_hurt
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Hurt | Simple Hurt | Other Simple Hurt (Sec.327, 328, | 330 & 334)
+- seq: 22
+  code: grievous_hurt_total
+  score: 1.0
+  draft_header: Grievous Hurt | Grievous Hurt (Total)
+- seq: 23
+  code: grievous_hurt
+  score: 0.56
+  draft_header: Voluntarily causing grievous hurt | (Sec.325 IPC)
+- seq: 24
+  code: grievous_hurt_dangerous_weapons
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Hurt | Grievous Hurt | Voluntarily causing grievous hurt | by dangerous
+    weapons or means | (Sec.326 IPC)
+- seq: 25
+  code: acid_attack
+  score: 1.0
+  draft_header: Acid Attack (Sec.326A IPC)
+- seq: 26
+  code: attempt_acid_attack
+  score: 0.5
+  draft_header: Attempt to Acid Attack (Sec.326B | IPC)
+- seq: 27
+  code: grievous_hurt_to_deter_public_servant
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Hurt | Grievous Hurt | Voluntarily Causing Grievous | hurt/Force to deter
+    public servant | from his duty (Sec.333/353 IPC)
+- seq: 28
+  code: grievous_hurt_endangering_life
+  score: 1.0
+  draft_header: Causing Grievous Hurt by act | endangering life/safety of others | (Sec.338 IPC)
+- seq: 29
+  code: other_grievous_hurt
+  score: 0.2
+  draft_header: Hurt | Grievous Hurt
+- seq: 30
+  code: wrongful_restraint
+  score: 0.67
+  draft_header: Offences affecting the Human Body | (Sec.341 to 348 IPC)
+- seq: 31
+  code: assault_on_women_modesty_total
+  score: 1.0
+  draft_header: Assault on Women with Intent to | Outrage her Modesty | Assault on Women with Intent to
+- seq: 32
+  code: assault_on_women
+  score: 0.64
+  draft_header: Assault on Women with Intent to Outrage her Modesty | (Sec.354 IPC)
+- seq: 33
+  code: sexual_harassment_total
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Assault on Women with Intent to Outrage her Modesty | Sexual Harassment
+    | Sexual Harassment (Sec.354A IPC) | (Total)
+- seq: 34
+  code: sexual_harassment_workplace
+  score: 0.83
+  draft_header: Assault on Women with Intent to Outrage her Modesty | Sexual Harassment | a) at Work or Office Premises
+- seq: 35
+  code: sexual_harassment_public_transport
+  score: 0.69
+  draft_header: Assault on Women with Intent to Outrage her Modesty | b) In Public Transport System
+- seq: 36
+  code: sexual_harassment_shelter_homes
+  score: 0.87
+  draft_header: Offences affecting the Human Body | Assault on Women with Intent to Outrage her Modesty | Sexual Harassment
+    | c) In Shelter Homes for women | and Children
+- seq: 37
+  code: sexual_harassment_other_places
+  score: 1.0
+  draft_header: Assault on Women with Intent to Outrage her Modesty | d) Other Places
+- seq: 38
+  code: assault_to_disrobe
+  score: 0.67
+  draft_header: Assault on Women with Intent to Outrage her Modesty | Assault or use of Criminal Force on | women with intent
+    to Disrobe | (Sec.354B IPC)
+- seq: 39
+  code: voyeurism
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Assault on Women with Intent to Outrage her Modesty | Voyeurism (Sec.354C
+    IPC)
+- seq: 40
+  code: stalking
+  score: 0.75
+  draft_header: Assault on Women with Intent to Outrage her Modesty | Stalking (Sec.354D IPC)
+- seq: 41
+  code: kidnapping_abduction_total
+  score: 0.33
+  draft_header: Kidnapping and Abduction (Total)
+- seq: 42
+  code: kidnapping_363_total
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Kidnapping and Abduction | Kidnapping and Abduction (Sec.363 IPC) | Kidnapping
+    and Abduction | (Sec.363 IPC)
+- seq: 43
+  code: missing_children_kidnapped
+  score: 0.62
+  draft_header: Kidnapping and Abduction (Sec.363 IPC) | Missing Children Deemed as | Kidnapped
+- seq: 44
+  code: other_kidnapping_363
+  score: 0.12
+  draft_header: (Sec.363 IPC)
+- seq: 45
+  code: kidnapping_for_begging
+  score: 0.8
+  draft_header: Offences affecting the Human Body | Kidnapping and Abduction | Kidnapping and Abduction for the | Purpose
+    of Begging (Sec.363 A)
+- seq: 46
+  code: kidnapping_to_murder
+  score: 0.0
+  draft_header: ''
+- seq: 47
+  code: kidnapping_for_ransom
+  score: 0.43
+  draft_header: Kidnapping for Ransom (Sec.364A | IPC)
+- seq: 48
+  code: kidnapping_women_for_marriage
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Kidnapping and Abduction | Kidnapping and Abduction of | Women to compel
+    her for | marriage (Sec.366 IPC)
+- seq: 49
+  code: procuration_of_minor_girls
+  score: 0.25
+  draft_header: (Sec.366A)
+- seq: 50
+  code: importation_of_girls
+  score: 0.67
+  draft_header: Kidnapping and Abduction | Importation of Girls from Foreign | Country (Sec.366-B IPC)
+- seq: 51
+  code: other_kidnapping
+  score: 0.91
+  draft_header: Offences affecting the Human Body | Kidnapping and Abduction | (Sec.365, 367, 368, 369)
+- seq: 52
+  code: human_trafficking
+  score: 0.6
+  draft_header: Human Trafficking (U/S 370)
+- seq: 53
+  code: exploitation_of_trafficked_person
+  score: 0.5
+  draft_header: Exploitation of Trafficked Person | 370A IPC)
+- seq: 54
+  code: selling_minors_for_prostitution
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Selling of Minors for Prostitution | (Sec.372 IPC)
+- seq: 55
+  code: buying_minors_for_prostitution
+  score: 0.25
+  draft_header: (Sec.373 IPC)
+- seq: 56
+  code: rape
+  score: 1.0
+  draft_header: Rape (Sec.376 IPC)
+- seq: 57
+  code: attempt_to_rape
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Attempt to Commit | Rape (Sec.376/511 IPC)
+- seq: 58
+  code: unnatural_offences
+  score: 1.0
+  draft_header: Offences affecting the Human Body | Unnatural Offences | (Sec.377 IPC)
+- seq: 59
+  code: human_body_total
+  score: 0.25
+  draft_header: Body (Total)
+- seq: 60
+  code: against_state_total
+  score: override
+  draft_header: Offences against the State (Total)
+- seq: 61
+  code: sedition
+  score: override
+  draft_header: Offences against State | Offences against State | Sedition
+- seq: 62
+  code: other_offences_against_state
+  score: override
+  draft_header: IPC)
+- seq: 63
+  code: unlawful_assembly
+  score: 0.8
+  draft_header: Unlawful | (Sec.143, 144 & | 145)
+- seq: 64
+  code: rioting_total
+  score: 0.67
+  draft_header: Offences against Public Tranquillity | Rioting (Total)
+- seq: 65
+  code: rioting_communal_religious
+  score: 0.55
+  draft_header: Offences against Public Tranquillity | Rioting (Sec.1470151 IPC) | Communal/Religious
+- seq: 66
+  code: rioting_sectarian
+  score: 1.0
+  draft_header: Sectarian
+- seq: 67
+  code: rioting_industrial
+  score: 1.0
+  draft_header: Industrial
+- seq: 68
+  code: rioting_political
+  score: 0.5
+  draft_header: Offences against Public Tranquillity | Rioting (Sec.1470151 IPC) | Political
+- seq: 69
+  code: rioting_caste_conflict
+  score: 1.0
+  draft_header: Caste Conflict
+- seq: 70
+  code: rioting_agrarian
+  score: 1.0
+  draft_header: Agrarian
+- seq: 71
+  code: rioting_students
+  score: 0.5
+  draft_header: Offences against Public Tranquillity | Rioting (Sec.1470151 IPC) | Students
+- seq: 72
+  code: rioting_vigilantes
+  score: override
+  draft_header: Vigilants
+- seq: 73
+  code: rioting_money_dispute
+  score: 0.67
+  draft_header: Money Dispute
+- seq: 74
+  code: rioting_water_dispute
+  score: 0.22
+  draft_header: Offences against Public Tranquillity | Rioting (Sec.1470151 IPC) | Water Dispute
+- seq: 75
+  code: rioting_land_property_dispute
+  score: 0.27
+  draft_header: Land/Property Dispute
+- seq: 76
+  code: rioting_family_disputes
+  score: 0.67
+  draft_header: Family Disputes
+- seq: 77
+  code: rioting_enmity_rivalry
+  score: 0.2
+  draft_header: Offences against Public Tranquillity | Rioting (Sec.147-151 IPC) | Enmity/Rivalry
+- seq: 78
+  code: rioting_electricity_disputes
+  score: 0.33
+  draft_header: Electricity/Power Supply Disputes
+- seq: 79
+  code: rioting_aandolan_morcha
+  score: 0.8
+  draft_header: Rioting while in | Aandolan/Morcha
+- seq: 80
+  code: rioting_attacks_on_police_govt_servants
+  score: 0.29
+  draft_header: Offences against Public Tranquillity | Rioting (Sec.1470151 IPC) | Personnel or Govt Servants
+- seq: 81
+  code: rioting_other
+  score: 0.22
+  draft_header: Other Rioting
+- seq: 82
+  code: promoting_enmity_total
+  score: 1.0
+  draft_header: Offences promoting enmity between different groups | Offences promoting enmity | between different groups
+    (Total)
+- seq: 83
+  code: promoting_enmity
+  score: 0.64
+  draft_header: Offences against Public Tranquillity | Offences promoting enmity between different groups | groups (Sec.153A
+    & 153B IPC)
+- seq: 84
+  code: imputations_prejudicial_to_nation
+  score: 0.8
+  draft_header: Offences promoting enmity between different groups | Imputation, assertions prejudicial | to national integration
+    (Sec.153 B | IPC)
+- seq: 85
+  code: affray
+  score: 0.43
+  draft_header: Offences against Public Tranquillity | Affray (Sec.159 & 160 IPC)
+- seq: 86
+  code: public_tranquility_total
+  score: 0.6
+  draft_header: Offences against Public Tranquillity | Tranquillity (Total)
+- seq: 87
+  code: theft_total
+  score: 0.5
+  draft_header: Offences against Property | Theft (Section 379 IPC) | Theft (Total)
+- seq: 88
+  code: motor_vehicle_theft
+  score: 1.0
+  draft_header: Theft (Section 379 IPC) | Auto/Motor Vehicle Theft
+- seq: 89
+  code: other_theft
+  score: 0.62
+  draft_header: Offences against Property | Theft (Section 379 IPC) | Other Thefts
+- seq: 90
+  code: burglary_total
+  score: 1.0
+  draft_header: Offences against Property | Burglary (Sec.454 to 460 r/w Sec.380 IPC) | Burglary (Total)
+- seq: 91
+  code: burglary_day
+  score: 1.0
+  draft_header: Burglary (Sec.454 to 460 r/w Sec.380 IPC) | Day Time
+- seq: 92
+  code: burglary_night
+  score: 1.0
+  draft_header: Burglary (Sec.454 to 460 r/w | Sec.380 IPC) | Night
+- seq: 93
+  code: extortion
+  score: 0.57
+  draft_header: Offences against Property | to 389 IPC)
+- seq: 94
+  code: robbery
+  score: 1.0
+  draft_header: Robbery (Sec.392/394/397 IPC)
+- seq: 95
+  code: attempt_dacoity_robbery
+  score: 0.5
+  draft_header: Dacoity/Robbery (Sec.393 & 398
+- seq: 96
+  code: dacoity_total
+  score: 1.0
+  draft_header: Offences against Property | Dacoity | Dacoity (Total)
+- seq: 97
+  code: dacoity
+  score: 1.0
+  draft_header: Dacoity
+- seq: 98
+  code: dacoity_with_murder
+  score: 1.0
+  draft_header: Dacoity | Dacoity with Murder (Sec.396 IPC)
+- seq: 99
+  code: preparation_for_dacoity
+  score: 1.0
+  draft_header: Offences against Property | for committing Dacoity (Sec.399 & | 402 IPC)
+- seq: 100
+  code: criminal_misappropriation
+  score: 0.6
+  draft_header: (Sec.403/404 r/w Other IPC)
+- seq: 101
+  code: criminal_breach_of_trust
+  score: 0.2
+  draft_header: to 409 IPC)
+- seq: 102
+  code: stolen_property
+  score: 1.0
+  draft_header: Offences against Property | Stolen Property (Sec.411 to 414 | IPC)
+- seq: 103
+  code: property_total
+  score: 1.0
+  draft_header: Offences against Property (Total)
+- seq: 104
+  code: counterfeiting_total
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Counterfeiting (Total)
+- seq: 105
+  code: counterfeit_coin
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Counterfeiting | Counterfeit Coin (Sec.231- | 235,237,238-240
+    & 242-254 IPC)
+- seq: 106
+  code: counterfeit_govt_stamp
+  score: 0.7
+  draft_header: Offences Relating to Documents & Property Marks | (Sec.255 to 260 IPC)
+- seq: 107
+  code: counterfeit_seal_or_mark
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Counterfeiting | Counterfeiting of Seal or Mark | (Sec.472/473
+    IPC)
+- seq: 108
+  code: counterfeit_currency
+  score: 0.64
+  draft_header: Offences Relating to Documents & Property Marks | Counterfeiting | (Sec.489-A to 489-E IPC)
+- seq: 109
+  code: forgery_cheating_fraud_total
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Forgery, Cheating & Fraud | Forgery, Cheating & Fraud (Total)
+- seq: 110
+  code: fraud_total
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Fraud (Sec.420 r/w Sec.465,468- | 471 IPC/IT Act)
+- seq: 111
+  code: fraud_bank
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Forgery, Cheating & Fraud | Fraud | a) Bank
+- seq: 112
+  code: fraud_atm
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | b) ATMs
+- seq: 113
+  code: fraud_credit_debit_card
+  score: 0.89
+  draft_header: Offences Relating to Documents & Property Marks | Fraud | c) Credit Card/Debit Card
+- seq: 114
+  code: fraud_other
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Forgery, Cheating & Fraud | Fraud | d) Other Frauds
+- seq: 115
+  code: cheating
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Cheating (Sec.420 IPC)
+- seq: 116
+  code: forgery
+  score: 0.67
+  draft_header: Offences Relating to Documents & Property Marks | Forgery, Cheating & Fraud | Forgery
+- seq: 117
+  code: documents_total
+  score: 1.0
+  draft_header: Offences Relating to Documents & Property Marks | Offences Relating to Documents & | Property Marks (Total)
+- seq: 118
+  code: election_offences
+  score: 0.62
+  draft_header: Miscellaneous IPC Crimes | (Sec.171-E to 171-I r/w IPC/SLL)
+- seq: 119
+  code: disobedience_of_public_servant_order
+  score: 0.86
+  draft_header: Disobedience to order duly | promulgated by Public Servant | (Sec.188)
+- seq: 120
+  code: harbouring_offender
+  score: 0.62
+  draft_header: Miscellaneous IPC Crimes | (Sec.212/216/216A IPC)
+- seq: 121
+  code: adulteration_food_drugs
+  score: 0.38
+  draft_header: or Sale of Food/Drugs | (Sec.272/273/274/275/276 IPC)
+- seq: 122
+  code: rash_driving_total
+  score: 1.0
+  draft_header: Rash Driving on Public way (Sec.279/279 r/w 336/337/338/Other IPC) | Rash Driving on Public way (Total)
+- seq: 123
+  code: rash_driving
+  score: 1.0
+  draft_header: Miscellaneous IPC Crimes | Rash Driving on Public way (Sec.279/279 r/w 336/337/338/Other IPC) | Rash Driving
+    on Public Way | (Sec.279 or Sec.279 r/w 336/Other Driving on Public Way (Sec.279 r/w | IPC)
+- seq: 124
+  code: hurt_by_rash_driving
+  score: 1.0
+  draft_header: Rash Driving on Public way (Sec.279/279 r/w 336/337/338/Other IPC) | Causing Hurt by Rash/Negligent | (Sec.279
+    or Sec.279 r/w 336/Other Driving on Public Way (Sec.279 r/w | 337 IPC)
+- seq: 125
+  code: grievous_hurt_by_rash_driving
+  score: 1.0
+  draft_header: Rash Driving on Public way | Causing Grievous Hurt by | Rash/Negligent Driving on Public | (Sec.279 r/w 338
+    IPC)
+- seq: 126
+  code: obstruction_on_public_way
+  score: 1.0
+  draft_header: Miscellaneous IPC Crimes | Obstruction on Public way (Sec.283 | IPC)
+- seq: 127
+  code: obscene_books_objects
+  score: 0.33
+  draft_header: (Sec.292 & 293)
+- seq: 128
+  code: obscene_acts
+  score: 1.0
+  draft_header: Obscene Acts and Songs at Public | Places (Sec.294)
+- seq: 129
+  code: offences_relating_to_religion
+  score: 1.0
+  draft_header: Miscellaneous IPC Crimes | Offences relating to Religion | (Sec.295 to 297)
+- seq: 130
+  code: cheating_by_impersonation
+  score: 0.33
+  draft_header: (Sec.419 IPC)
+- seq: 131
+  code: mischief
+  score: 1.0
+  draft_header: Offences related to Mischief | (Sec.428 to 433)
+- seq: 132
+  code: arson
+  score: 1.0
+  draft_header: Miscellaneous IPC Crimes | Arson (Sec.435, 436 & 438 IPC)
+- seq: 133
+  code: criminal_trespass
+  score: 0.0
+  draft_header: IPC)
+- seq: 134
+  code: cruelty_by_husband_or_relatives
+  score: 1.0
+  draft_header: Cruelty by Husband or his | Relatives (Sec.498-A IPC)
+- seq: 135
+  code: false_news_rumours
+  score: 1.0
+  draft_header: Miscellaneous IPC Crimes | Circulate False/Fake | News/Rumours | (Sec.505 IPC/Sec.505 | r/w IT Act)
+- seq: 136
+  code: criminal_intimidation
+  score: 0.5
+  draft_header: Miscellaneous IPC Crimes | (Sec.506 r/w Other IPC | Crimes)
+- seq: 137
+  code: insult_to_modesty_of_women
+  score: 0.4
+  draft_header: Women (Sec.509 IPC)
+- seq: 138
+  code: miscellaneous_total
+  score: 1.0
+  draft_header: Miscellaneous IPC Crimes | Miscellaneous IPC Crimes(Total)
+- seq: 139
+  code: other_ipc_crimes
+  score: 1.0
+  draft_header: Other IPC Crimes
+- seq: 140
+  code: total_cognizable_ipc
+  score: 0.0
+  draft_header: Total Cognizable IPC crimes

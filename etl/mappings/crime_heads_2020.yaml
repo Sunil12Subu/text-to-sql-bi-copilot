@@ -1,0 +1,566 @@
+year: 2020
+heads:
+- seq: 1
+  code: murder
+  score: 0.17
+  draft_header: Murder
+- seq: 2
+  code: culpable_homicide
+  score: 0.5
+  draft_header: Culpable Homicide not | amounting to Murder
+- seq: 3
+  code: death_by_negligence_total
+  score: 0.75
+  draft_header: Causing Death by | Negligence
+- seq: 4
+  code: negligence_road_accidents_total
+  score: 0.2
+  draft_header: Deaths due to Negligence | relating to Road Accidents
+- seq: 5
+  code: negligence_rail_accidents
+  score: 0.6
+  draft_header: Deaths due to Negligence | relating to Rail Accidents
+- seq: 6
+  code: medical_negligence
+  score: 0.4
+  draft_header: Deaths due to Medical | Negligence
+- seq: 7
+  code: negligence_civic_bodies
+  score: 1.0
+  draft_header: Deaths due to Negligence | of Civic Bodies
+- seq: 8
+  code: other_negligence_deaths
+  score: 0.4
+  draft_header: Deaths due to other | Negligence
+- seq: 9
+  code: dowry_deaths
+  score: 0.29
+  draft_header: Dowry Deaths
+- seq: 10
+  code: abetment_of_suicide
+  score: 0.5
+  draft_header: Abetment of Suicide
+- seq: 11
+  code: attempt_to_murder
+  score: 0.38
+  draft_header: Attempt to Commit | Murder
+- seq: 12
+  code: attempt_culpable_homicide
+  score: 0.44
+  draft_header: Attempt to commit | Culpable Homicide
+- seq: 13
+  code: attempt_to_suicide
+  score: 0.75
+  draft_header: Attempt to Commit | Suicide
+- seq: 14
+  code: miscarriage_infanticide
+  score: 0.5
+  draft_header: Miscarriage, Infanticide, | Foeticide and | Abandonment
+- seq: 15
+  code: hurt_total
+  score: 0.2
+  draft_header: Hurt
+- seq: 16
+  code: simple_hurt_total
+  score: 1.0
+  draft_header: Simple Hurt
+- seq: 17
+  code: simple_hurt
+  score: 0.36
+  draft_header: Voluntarily Causing | Simple Hurt
+- seq: 18
+  code: hurt_dangerous_weapons
+  score: 0.55
+  draft_header: Voluntarily causing hurt | by Dangerous weapons | or means
+- seq: 19
+  code: hurt_to_deter_public_servant
+  score: 0.83
+  draft_header: Voluntarily Causing | hurt/Force to deter | public servant from his | duty
+- seq: 20
+  code: hurt_endangering_life
+  score: 0.5
+  draft_header: Causing Hurt by act | endangering life/safety | of others
+- seq: 21
+  code: other_simple_hurt
+  score: 0.27
+  draft_header: Other Simple Hurt
+- seq: 22
+  code: grievous_hurt_total
+  score: 1.0
+  draft_header: Grievous Hurt
+- seq: 23
+  code: grievous_hurt
+  score: 0.44
+  draft_header: Voluntarily causing | grievous hurt
+- seq: 24
+  code: grievous_hurt_dangerous_weapons
+  score: 0.58
+  draft_header: Voluntarily causing | grievous hurt by | dangerous weapons or | means
+- seq: 25
+  code: acid_attack
+  score: 0.67
+  draft_header: Acid Attack
+- seq: 26
+  code: attempt_acid_attack
+  score: 0.38
+  draft_header: Attempt to Acid Attack
+- seq: 27
+  code: grievous_hurt_to_deter_public_servant
+  score: 0.65
+  draft_header: Voluntarily Causing | Grievous hurt/Force to | deter public servant from | his duty
+- seq: 28
+  code: grievous_hurt_endangering_life
+  score: 0.7
+  draft_header: Causing Grevious Hurt by | act endangering | life/safety of others
+- seq: 29
+  code: other_grievous_hurt
+  score: 0.18
+  draft_header: Other Grevious Hurt
+- seq: 30
+  code: wrongful_restraint
+  score: 0.33
+  draft_header: Wrongful | Restraint/Confinement
+- seq: 31
+  code: assault_on_women_modesty_total
+  score: 1.0
+  draft_header: Assault on Women with | Intent to Outrage her | Modesty
+- seq: 32
+  code: assault_on_women
+  score: 0.55
+  draft_header: Assault on Women with | Intent to Outrage her | Modesty
+- seq: 33
+  code: sexual_harassment_total
+  score: 0.15
+  draft_header: Sexual Harassment
+- seq: 34
+  code: sexual_harassment_workplace
+  score: 0.4
+  draft_header: at Work or Office | Premises
+- seq: 35
+  code: sexual_harassment_public_transport
+  score: 0.23
+  draft_header: In Public Transport | System
+- seq: 36
+  code: sexual_harassment_shelter_homes
+  score: 0.31
+  draft_header: In Shelter Homes for | women and Children
+- seq: 37
+  code: sexual_harassment_other_places
+  score: 0.25
+  draft_header: Other Places
+- seq: 38
+  code: assault_to_disrobe
+  score: 0.4
+  draft_header: Assault or use of Criminal | Force on women with | intent to Disrobe
+- seq: 39
+  code: voyeurism
+  score: 0.08
+  draft_header: Voyeurism
+- seq: 40
+  code: stalking
+  score: 0.0
+  draft_header: Stalking
+- seq: 41
+  code: kidnapping_abduction_total
+  score: 0.33
+  draft_header: Kidnapping and | Abduction
+- seq: 42
+  code: kidnapping_363_total
+  score: 0.29
+  draft_header: Kidnapping and | Abduction
+- seq: 43
+  code: missing_children_kidnapped
+  score: 1.0
+  draft_header: Missing Children Deemed | as Kidnapped
+- seq: 44
+  code: other_kidnapping_363
+  score: 0.38
+  draft_header: Other Kidnapping & | Abduction
+- seq: 45
+  code: kidnapping_for_begging
+  score: 0.44
+  draft_header: Kidnapping and | Abduction for the | Purpose of Begging
+- seq: 46
+  code: kidnapping_to_murder
+  score: 0.8
+  draft_header: Kidnapping and | Abduction in order to | Murder
+- seq: 47
+  code: kidnapping_for_ransom
+  score: 0.29
+  draft_header: Kidnapping for Ransom
+- seq: 48
+  code: kidnapping_women_for_marriage
+  score: 0.55
+  draft_header: Kidnapping and | Abduction of Women to | compel her for marriage
+- seq: 49
+  code: procuration_of_minor_girls
+  score: 0.75
+  draft_header: Procuration of Minor | Girls
+- seq: 50
+  code: importation_of_girls
+  score: 0.42
+  draft_header: Importation of Girls from | Foreign Country
+- seq: 51
+  code: other_kidnapping
+  score: 0.17
+  draft_header: Other Kidnapping & | Abducion
+- seq: 52
+  code: human_trafficking
+  score: 0.67
+  draft_header: Human Trafficking
+- seq: 53
+  code: exploitation_of_trafficked_person
+  score: 0.38
+  draft_header: Exploitation of Trafficked | Person
+- seq: 54
+  code: selling_minors_for_prostitution
+  score: 0.38
+  draft_header: Selling of Minors for | Prostitution
+- seq: 55
+  code: buying_minors_for_prostitution
+  score: 0.75
+  draft_header: Buying of Minors for | Prostitution
+- seq: 56
+  code: rape
+  score: 0.5
+  draft_header: Rape
+- seq: 57
+  code: attempt_to_rape
+  score: 0.33
+  draft_header: Attempt to Commit Rape
+- seq: 58
+  code: unnatural_offences
+  score: 0.33
+  draft_header: Unnatural Offences
+- seq: 59
+  code: human_body_total
+  score: 1.0
+  draft_header: Offences Affecting the | Human Body (Total)
+- seq: 60
+  code: _ignore
+  score: override
+  draft_header: Offences against State
+- seq: 61
+  code: sedition
+  score: 0.5
+  draft_header: Sedition
+- seq: 62
+  code: other_offences_against_state
+  score: 0.12
+  draft_header: Others
+- seq: 63
+  code: against_state_total
+  score: 1.0
+  draft_header: Offences against the | State (Total)
+- seq: 64
+  code: unlawful_assembly
+  score: 0.4
+  draft_header: Unlawful Assembly
+- seq: 65
+  code: rioting_total
+  score: 0.0
+  draft_header: Riots
+- seq: 66
+  code: rioting_communal_religious
+  score: 0.22
+  draft_header: Communal/Religious
+- seq: 67
+  code: rioting_sectarian
+  score: 1.0
+  draft_header: Sectarian
+- seq: 68
+  code: rioting_industrial
+  score: 1.0
+  draft_header: Industrial
+- seq: 69
+  code: rioting_political
+  score: 0.12
+  draft_header: Political
+- seq: 70
+  code: rioting_caste_conflict
+  score: 1.0
+  draft_header: Caste Conflict
+- seq: 71
+  code: rioting_agrarian
+  score: 1.0
+  draft_header: Agrarian
+- seq: 72
+  code: rioting_students
+  score: 0.12
+  draft_header: Students
+- seq: 73
+  code: rioting_vigilantes
+  score: override
+  draft_header: Vigilants
+- seq: 74
+  code: rioting_money_dispute
+  score: 0.67
+  draft_header: Money Dispute
+- seq: 75
+  code: rioting_water_dispute
+  score: 0.67
+  draft_header: Water Dispute
+- seq: 76
+  code: rioting_land_property_dispute
+  score: 0.27
+  draft_header: Land/Property Dispute
+- seq: 77
+  code: rioting_family_disputes
+  score: 0.67
+  draft_header: Family Disputes
+- seq: 78
+  code: rioting_enmity_rivalry
+  score: 0.67
+  draft_header: Enmity/Rivalry
+- seq: 79
+  code: rioting_electricity_disputes
+  score: 0.33
+  draft_header: Electricity/Power Supply | Disputes
+- seq: 80
+  code: rioting_aandolan_morcha
+  score: 0.8
+  draft_header: Rioting while in | Aandolan/Morcha
+- seq: 81
+  code: rioting_attacks_on_police_govt_servants
+  score: 0.67
+  draft_header: Rioting/Attacks on Police | Personnel or Govt | Servants
+- seq: 82
+  code: rioting_other
+  score: 0.1
+  draft_header: Other Riots
+- seq: 83
+  code: promoting_enmity_total
+  score: 1.0
+  draft_header: Offences promoting | enmity between | different groups
+- seq: 84
+  code: promoting_enmity
+  score: 0.57
+  draft_header: Promoting enmity | between groups
+- seq: 85
+  code: imputations_prejudicial_to_nation
+  score: 0.33
+  draft_header: Imputation, assertions | prejudicial to national | integration
+- seq: 86
+  code: affray
+  score: 0.33
+  draft_header: Affray
+- seq: 87
+  code: public_tranquility_total
+  score: 0.6
+  draft_header: Offences against Public | Tranquillity (Total)
+- seq: 88
+  code: theft_total
+  score: 0.33
+  draft_header: Theft
+- seq: 89
+  code: motor_vehicle_theft
+  score: 0.67
+  draft_header: Auto/Motor Vehicle | Theft
+- seq: 90
+  code: other_theft
+  score: 0.4
+  draft_header: Other Thefts
+- seq: 91
+  code: burglary_total
+  score: 0.14
+  draft_header: Burglary
+- seq: 92
+  code: burglary_day
+  score: 0.33
+  draft_header: Day Time
+- seq: 93
+  code: burglary_night
+  score: 0.2
+  draft_header: Night
+- seq: 94
+  code: extortion
+  score: 0.29
+  draft_header: Extortion & | Blackmailing
+- seq: 95
+  code: robbery
+  score: 0.25
+  draft_header: Robbery
+- seq: 96
+  code: attempt_dacoity_robbery
+  score: 0.8
+  draft_header: Attempt to Commit | Dacoity/Robbery
+- seq: 97
+  code: dacoity_total
+  score: 0.25
+  draft_header: Dacoity
+- seq: 98
+  code: dacoity
+  score: 1.0
+  draft_header: Dacoity
+- seq: 99
+  code: dacoity_with_murder
+  score: 0.67
+  draft_header: Dacoity with Murder
+- seq: 100
+  code: preparation_for_dacoity
+  score: 0.2
+  draft_header: Making Preparation and | Assembly for committing | Dacoity
+- seq: 101
+  code: criminal_misappropriation
+  score: 0.4
+  draft_header: Criminal | Misappropriation
+- seq: 102
+  code: criminal_breach_of_trust
+  score: 0.6
+  draft_header: Criminal Breach of Trust
+- seq: 103
+  code: stolen_property
+  score: 0.22
+  draft_header: Dishonestly | Receiving/Dealing-in | Stolen Property
+- seq: 104
+  code: property_total
+  score: 1.0
+  draft_header: Offences against | Property (Total)
+- seq: 105
+  code: counterfeiting_total
+  score: 0.17
+  draft_header: Counterfeiting
+- seq: 106
+  code: counterfeit_coin
+  score: 0.13
+  draft_header: Counterfeit Coin
+- seq: 107
+  code: counterfeit_govt_stamp
+  score: 0.3
+  draft_header: Counterfeiting | Government Stamp
+- seq: 108
+  code: counterfeit_seal_or_mark
+  score: 0.3
+  draft_header: Counterfeiting of Seal or | Mark
+- seq: 109
+  code: counterfeit_currency
+  score: 0.36
+  draft_header: Counterfeit Currency & | Bank notes
+- seq: 110
+  code: forgery_cheating_fraud_total
+  score: 0.38
+  draft_header: Forgery, Cheating & | Fraud
+- seq: 111
+  code: fraud_total
+  score: 0.08
+  draft_header: Fraud
+- seq: 112
+  code: fraud_bank
+  score: 0.11
+  draft_header: Bank
+- seq: 113
+  code: fraud_atm
+  score: 0.17
+  draft_header: ATMs
+- seq: 114
+  code: fraud_credit_debit_card
+  score: 0.38
+  draft_header: Credit Card/Debit Card
+- seq: 115
+  code: fraud_other
+  score: 0.2
+  draft_header: Other Frauds
+- seq: 116
+  code: cheating
+  score: 0.12
+  draft_header: Other Cheating
+- seq: 117
+  code: forgery
+  score: 0.08
+  draft_header: Other Forgery
+- seq: 118
+  code: documents_total
+  score: 1.0
+  draft_header: Offences Relating to | Documents & Property | Marks (Total)
+- seq: 119
+  code: election_offences
+  score: 0.38
+  draft_header: Offences relating to | Elections
+- seq: 120
+  code: disobedience_of_public_servant_order
+  score: 1.0
+  draft_header: Disobedience to order | duly promulgated by | Public Servant
+- seq: 121
+  code: harbouring_offender
+  score: 0.38
+  draft_header: Harbouring an Offender
+- seq: 122
+  code: adulteration_food_drugs
+  score: 0.5
+  draft_header: Offences relating to | Adulteration or Sale of | Food/Drugs
+- seq: 123
+  code: rash_driving_total
+  score: 0.44
+  draft_header: Rash Driving on Public | way
+- seq: 124
+  code: rash_driving
+  score: 0.36
+  draft_header: Rash Driving on Public | Way
+- seq: 125
+  code: hurt_by_rash_driving
+  score: 0.58
+  draft_header: Causing Hurt by | Rash/Negligent Driving | on Public Way
+- seq: 126
+  code: grievous_hurt_by_rash_driving
+  score: 0.7
+  draft_header: Causing Grievous Hurt by | Rash/Negligent Driving | on Public
+- seq: 127
+  code: obstruction_on_public_way
+  score: 0.5
+  draft_header: Obstruction on Public | way
+- seq: 128
+  code: obscene_books_objects
+  score: 0.67
+  draft_header: Sale of obscene | Books/Objects
+- seq: 129
+  code: obscene_acts
+  score: 0.86
+  draft_header: Obscene Acts and Songs | at Public Places
+- seq: 130
+  code: offences_relating_to_religion
+  score: 0.43
+  draft_header: Offences relating to | Religion
+- seq: 131
+  code: cheating_by_impersonation
+  score: 0.67
+  draft_header: Cheating by | Impersonation
+- seq: 132
+  code: mischief
+  score: 0.6
+  draft_header: Offences related to | Mischief
+- seq: 133
+  code: arson
+  score: 0.17
+  draft_header: Arson
+- seq: 134
+  code: criminal_trespass
+  score: 0.5
+  draft_header: Criminal Trespass
+- seq: 135
+  code: cruelty_by_husband_or_relatives
+  score: 0.8
+  draft_header: Cruelty by | Husband or his | Relatives
+- seq: 136
+  code: false_news_rumours
+  score: 0.5
+  draft_header: Circulate | False/Fake | News/Rumours
+- seq: 137
+  code: criminal_intimidation
+  score: 0.4
+  draft_header: Criminal | Intimidation
+- seq: 138
+  code: insult_to_modesty_of_women
+  score: 0.33
+  draft_header: Insult to the | Modesty of | Women
+- seq: 139
+  code: miscellaneous_total
+  score: 1.0
+  draft_header: Miscellaneous IPC | Crimes(Total)
+- seq: 140
+  code: other_ipc_crimes
+  score: 1.0
+  draft_header: Other IPC crimes
+- seq: 141
+  code: total_cognizable_ipc
+  score: 0.0
+  draft_header: Total Cognizable IPC | crimes
