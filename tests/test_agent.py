@@ -6,7 +6,7 @@ They test OUR logic - routing, the retry loop, the guard, giving up - not Claude
 
 from bi_copilot.agent.graph import build_agent
 from bi_copilot.executor import QueryResult
-from bi_copilot.llm import Answer, SqlDraft
+from bi_copilot.llm import Answer, LLMError, SqlDraft
 
 GOOD_SQL = "SELECT year_key, SUM(incidence) AS cases FROM dw.fact_ipc_crime GROUP BY year_key"
 
@@ -109,3 +109,36 @@ def test_explain_false_skips_the_answer_step():
     state = build_agent(llm, ok_db, explain=False).invoke({"question": "Cases per year?"})
     assert state["status"] == "answered"
     assert len(llm.prompts) == 1                    # SQL only, no "explain the result" call
+
+
+class FlakyLLM(FakeLLM):
+    """First SQL call fails like a cut-off reply; later calls work."""
+
+    def __init__(self, drafts):
+        super().__init__(drafts)
+        self.failed = False
+
+    def ask(self, system, prompt, schema):
+        if schema is SqlDraft and not self.failed:
+            self.failed = True
+            self.prompts.append(prompt)
+            raise LLMError("Reply was cut off at the token limit.")
+        return super().ask(system, prompt, schema)
+
+
+def test_failed_model_call_is_retried_not_crashed():
+    llm = FlakyLLM([draft(GOOD_SQL)])
+    state = build_agent(llm, ok_db).invoke({"question": "Cases per year?"})
+    assert state["status"] == "answered"
+    assert state["attempts"] == 2
+    assert "cut off" in state["errors"][0]
+
+
+def test_model_failing_every_time_gives_up_cleanly():
+    class BrokenLLM:
+        def ask(self, system, prompt, schema):
+            raise LLMError("API error 529")
+
+    state = build_agent(BrokenLLM(), ok_db, max_attempts=3).invoke({"question": "Cases?"})
+    assert state["status"] == "failed"
+    assert state["attempts"] == 3

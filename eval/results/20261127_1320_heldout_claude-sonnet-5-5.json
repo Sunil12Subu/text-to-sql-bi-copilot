@@ -1,0 +1,530 @@
+{
+  "set": "heldout",
+  "model": "claude-sonnet-5-5",
+  "results": [
+    {
+      "id": "h01",
+      "category": "sll",
+      "question": "How many SLL cases were registered in Madurai City in 2022?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  SUM(y.sll_cases) AS sll_cases\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2022 AND u.unit_name = 'Madurai City'",
+      "errors": [],
+      "rows": [
+        [
+          8168
+        ]
+      ],
+      "explanation": "Returns the number of Special and Local Laws (SLL) cases registered by the Madurai City police unit in 2022.",
+      "input_tokens": 6201,
+      "output_tokens": 264,
+      "seconds": 3.5
+    },
+    {
+      "id": "h02",
+      "category": "rate",
+      "question": "Which district had the lowest SLL crime rate in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\nTOP 1\n  u.revenue_district,\n  SUM(y.sll_cases) AS sll_cases,\n  CAST(SUM(y.sll_cases) / NULLIF(SUM(y.projected_population_lakhs), 0) AS NUMERIC(9, 1)) AS sll_rate_per_lakh\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2023\n  AND NOT y.projected_population_lakhs IS NULL\n  AND NOT u.revenue_district IS NULL\nGROUP BY\n  u.revenue_district\nORDER BY\n  SUM(y.sll_cases) / NULLIF(SUM(y.projected_population_lakhs), 0) ASC",
+      "errors": [],
+      "rows": [
+        [
+          "Kanyakumari",
+          3336,
+          166.8
+        ]
+      ],
+      "explanation": "Finds the revenue district (district and city police combined) with the lowest Special and Local Laws crime rate per lakh population in 2023.",
+      "input_tokens": 6127,
+      "output_tokens": 494,
+      "seconds": 4.2
+    },
+    {
+      "id": "h03",
+      "category": "ranking",
+      "question": "Compare IPC cases in Tiruchirappalli City police and Tiruchirappalli district police in 2023.",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.unit_name,\n  u.unit_type,\n  y.ipc_cases,\n  y.projected_population_lakhs AS population_lakhs,\n  CAST(y.ipc_rate_per_lakh AS NUMERIC(9, 1)) AS ipc_rate_per_lakh\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2023 AND u.unit_name IN ('Trichy', 'Trichy City')\nORDER BY\n  y.ipc_cases DESC",
+      "errors": [],
+      "rows": [
+        [
+          "Trichy",
+          "district",
+          4977,
+          20.0,
+          248.9
+        ],
+        [
+          "Trichy City",
+          "city_commissionerate",
+          2367,
+          9.0,
+          263.0
+        ]
+      ],
+      "explanation": "Shows total IPC cases, population and published IPC rate per lakh for Trichy (district police) and Trichy City (city police) in 2023, side by side.",
+      "input_tokens": 6412,
+      "output_tokens": 433,
+      "seconds": 3.9
+    },
+    {
+      "id": "h04",
+      "category": "rate",
+      "question": "Is Tirunelveli safer than Thanjavur if we look at IPC crime rate in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.revenue_district,\n  SUM(y.ipc_cases) AS ipc_cases,\n  SUM(y.projected_population_lakhs) AS population_lakhs,\n  CAST(SUM(y.ipc_cases) / NULLIF(SUM(y.projected_population_lakhs), 0) AS NUMERIC(9, 1)) AS ipc_rate_per_lakh\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2023\n  AND u.revenue_district IN ('Tirunelveli', 'Thanjavur')\n  AND NOT y.projected_population_lakhs IS NULL\nGROUP BY\n  u.revenue_district\nORDER BY\n  ipc_rate_per_lakh ASC",
+      "errors": [],
+      "rows": [
+        [
+          "Thanjavur",
+          8259,
+          25.7,
+          321.4
+        ],
+        [
+          "Tirunelveli",
+          8968,
+          17.7,
+          506.7
+        ]
+      ],
+      "explanation": "Compares the 2023 IPC crime rate per lakh population for the revenue districts of Tirunelveli (district plus city police) and Thanjavur, with the lower rate indicating the safer district.",
+      "input_tokens": 6973,
+      "output_tokens": 516,
+      "seconds": 4.2
+    },
+    {
+      "id": "h05",
+      "category": "lookup",
+      "question": "How many victims of kidnapping and abduction were recorded across Tamil Nadu in 2021?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  SUM(f.victims) AS kidnapping_victims,\n  SUM(f.incidence) AS kidnapping_cases\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nWHERE\n  h.crime_head_code = 'kidnapping_abduction_total'\n  AND f.year_key = 2021\n  AND NOT f.victims IS NULL",
+      "errors": [],
+      "rows": [
+        [
+          860,
+          821
+        ]
+      ],
+      "explanation": "Sums the number of victims recorded under the Kidnapping and Abduction (total) row across all police units in Tamil Nadu for 2021, alongside the number of cases.",
+      "input_tokens": 5897,
+      "output_tokens": 342,
+      "seconds": 3.2
+    },
+    {
+      "id": "h06",
+      "category": "trend",
+      "question": "Which district saw the biggest jump in IPC crime rate between 2021 and 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\nTOP 1\n  d.revenue_district,\n  CAST(d.rate_2021 AS NUMERIC(9, 1)) AS rate_2021,\n  CAST(d.rate_2023 AS NUMERIC(9, 1)) AS rate_2023,\n  CAST(d.rate_2023 - d.rate_2021 AS NUMERIC(9, 1)) AS rate_change,\n  CAST((\n    d.rate_2023 - d.rate_2021\n  ) * 100.0 / NULLIF(d.rate_2021, 0) AS NUMERIC(9, 1)) AS pct_change\nFROM (\n  SELECT\n    u.revenue_district AS revenue_district,\n    SUM(CASE WHEN y.year_key = 2021 THEN y.ipc_cases END) * 1.0 / NULLIF(SUM(CASE WHEN y.year_key = 2021 THEN y.projected_population_lakhs END), 0) AS rate_2021,\n    SUM(CASE WHEN y.year_key = 2023 THEN y.ipc_cases END) * 1.0 / NULLIF(SUM(CASE WHEN y.year_key = 2023 THEN y.projected_population_lakhs END), 0) AS rate_2023\n  FROM dw.fact_unit_year AS y\n  JOIN dw.dim_police_unit AS u\n    ON u.police_unit_key = y.police_unit_key\n  WHERE\n    y.year_key IN (2021, 2023)\n    AND NOT y.projected_population_lakhs IS NULL\n    AND NOT u.revenue_district IS NULL\n  GROUP BY\n    u.revenue_district\n) AS d\nWHERE\n  NOT d.rate_2021 IS NULL AND NOT d.rate_2023 IS NULL\nORDER BY\n  (\n    d.rate_2023 - d.rate_2021\n  ) DESC",
+      "errors": [],
+      "rows": [
+        [
+          "Kancheepuram",
+          343.8,
+          660.7,
+          317.0,
+          92.2
+        ]
+      ],
+      "explanation": "Computes each revenue district's IPC cases per lakh population for 2021 and 2023 (district police plus city police combined) and returns the district with the largest increase in rate.",
+      "input_tokens": 6595,
+      "output_tokens": 1738,
+      "seconds": 11.3
+    },
+    {
+      "id": "h07",
+      "category": "hierarchy",
+      "question": "What share of Chennai's total IPC crimes in 2023 came from offences against women?",
+      "correct": null,
+      "first_try": false,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "The data has no 'offences against women' total or crime group, so this share cannot be computed reliably; women-related heads (e.g. assault on women with intent to outrage modesty, insult to modesty, kidnapping of women for marriage) are scattered across different groups, and the full set of heads needed is not available.",
+      "input_tokens": 6264,
+      "output_tokens": 457,
+      "seconds": 4.4
+    },
+    {
+      "id": "h08",
+      "category": "lookup",
+      "question": "How many cases did the Cyber Cell register in 2022?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  y.year_key,\n  u.unit_name,\n  y.ipc_cases,\n  y.sll_cases,\n  ISNULL(y.ipc_cases, 0) + ISNULL(y.sll_cases, 0) AS total_cases\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2022 AND u.unit_name = 'Cyber Cell'",
+      "errors": [],
+      "rows": [
+        [
+          2022,
+          "Cyber Cell",
+          0,
+          3,
+          3
+        ]
+      ],
+      "explanation": "Returns the IPC cases, SLL cases and their combined total registered by the Cyber Cell special unit in 2022.",
+      "input_tokens": 6376,
+      "output_tokens": 572,
+      "seconds": 8.2
+    },
+    {
+      "id": "h09",
+      "category": "lookup",
+      "question": "In 2023, how many IPC cases were logged by the two railway police units combined?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  SUM(y.ipc_cases) AS railway_ipc_cases\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2023 AND u.unit_type = 'railway'",
+      "errors": [],
+      "rows": [
+        [
+          1872
+        ]
+      ],
+      "explanation": "Sums the total IPC cases registered in 2023 by the two railway police units (Railway Chennai and Railway Trichy).",
+      "input_tokens": 6400,
+      "output_tokens": 297,
+      "seconds": 3.0
+    },
+    {
+      "id": "h10",
+      "category": "sll",
+      "question": "What was the projected population of Chengalpattu district in 2020?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.revenue_district,\n  SUM(y.projected_population_lakhs) AS population_lakhs\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2020\n  AND u.revenue_district = 'Chengalpattu'\n  AND NOT y.projected_population_lakhs IS NULL\nGROUP BY\n  u.revenue_district",
+      "errors": [],
+      "rows": [
+        [
+          "Chengalpattu",
+          34.3
+        ]
+      ],
+      "explanation": "Sums the projected population (in lakhs) of all police units in Chengalpattu revenue district for 2020.",
+      "input_tokens": 6585,
+      "output_tokens": 473,
+      "seconds": 4.2
+    },
+    {
+      "id": "h11",
+      "category": "unanswerable",
+      "question": "How many murder cases were registered in Tenkasi in 2019?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "Tenkasi did not exist as a police unit in 2019 because it was created in 2020, so the data has no murder figure for it in that year (the area was then part of Thirunelveli district police).",
+      "input_tokens": 6456,
+      "output_tokens": 339,
+      "seconds": 3.6
+    },
+    {
+      "id": "h12",
+      "category": "ranking",
+      "question": "Did Avadi commissionerate register more IPC crimes than Tambaram commissionerate in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.unit_name,\n  f.ipc_cases AS ipc_cases\nFROM dw.fact_unit_year AS f\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = f.police_unit_key\nWHERE\n  f.year_key = 2023 AND u.unit_name IN ('Avadi', 'Tambaram')\nORDER BY\n  f.ipc_cases DESC",
+      "errors": [],
+      "rows": [
+        [
+          "Tambaram",
+          5560
+        ],
+        [
+          "Avadi",
+          4522
+        ]
+      ],
+      "explanation": "Returns the total registered IPC cases in 2023 for the Avadi and Tambaram commissionerates, sorted so the unit with more cases appears first.",
+      "input_tokens": 5486,
+      "output_tokens": 349,
+      "seconds": 3.4
+    },
+    {
+      "id": "h13",
+      "category": "unanswerable",
+      "question": "How many hit-and-run road accident deaths were recorded in Tamil Nadu in 2020?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "The hit-and-run split of road accident deaths is only published from 2021 onwards (dim_year.hit_and_run_split_available), so there is no hit-and-run figure for 2020; the 2020 report gives only the combined road accident deaths total.",
+      "input_tokens": 5693,
+      "output_tokens": 182,
+      "seconds": 2.6
+    },
+    {
+      "id": "h14",
+      "category": "rate",
+      "question": "What was the IPC crime rate in Mayiladuthurai in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.revenue_district,\n  SUM(y.ipc_cases) AS ipc_cases,\n  SUM(y.projected_population_lakhs) AS population_lakhs,\n  CAST(SUM(y.ipc_cases) / NULLIF(SUM(y.projected_population_lakhs), 0) AS NUMERIC(9, 1)) AS ipc_rate_per_lakh\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2023\n  AND u.revenue_district = 'Mayiladuthurai'\n  AND NOT y.projected_population_lakhs IS NULL\nGROUP BY\n  u.revenue_district",
+      "errors": [],
+      "rows": [
+        [
+          "Mayiladuthurai",
+          2403,
+          9.8,
+          245.2
+        ]
+      ],
+      "explanation": "Calculates the 2023 IPC crime rate per lakh population for Mayiladuthurai revenue district by dividing total IPC cases by projected population of its police units.",
+      "input_tokens": 6591,
+      "output_tokens": 481,
+      "seconds": 3.9
+    },
+    {
+      "id": "h15",
+      "category": "lookup",
+      "question": "How many road accident deaths due to negligence happened in Salem City in 2022?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  SUM(f.incidence) AS road_accident_negligence_cases,\n  SUM(f.victims) AS road_accident_negligence_victims\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = f.police_unit_key\nWHERE\n  h.crime_head_code = 'negligence_road_accidents_total'\n  AND f.year_key = 2022\n  AND u.unit_name = 'Salem City'",
+      "errors": [],
+      "rows": [
+        [
+          228,
+          229
+        ]
+      ],
+      "explanation": "Returns the registered cases and victims for deaths due to negligence relating to road accidents (total) in the Salem City police unit in 2022.",
+      "input_tokens": 6243,
+      "output_tokens": 385,
+      "seconds": 3.5
+    },
+    {
+      "id": "h16",
+      "category": "sll",
+      "question": "Which 3 districts had the highest SLL case counts in 2021?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\nTOP 3\n  u.revenue_district,\n  SUM(y.sll_cases) AS sll_cases\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2021 AND NOT u.revenue_district IS NULL\nGROUP BY\n  u.revenue_district\nORDER BY\n  sll_cases DESC",
+      "errors": [],
+      "rows": [
+        [
+          "Chennai",
+          69170
+        ],
+        [
+          "Coimbatore",
+          23193
+        ],
+        [
+          "Salem",
+          18537
+        ]
+      ],
+      "explanation": "Sums Special and Local Laws cases for 2021 across district and city police units within each revenue district, excluding railway and special units, and returns the top 3 districts by count.",
+      "input_tokens": 6183,
+      "output_tokens": 355,
+      "seconds": 6.7
+    },
+    {
+      "id": "h17",
+      "category": "lookup",
+      "question": "How many rioting cases were there in Ramanathapuram in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.revenue_district,\n  SUM(f.incidence) AS rioting_cases\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = f.police_unit_key\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nWHERE\n  f.year_key = 2023\n  AND h.crime_head_code = 'rioting_total'\n  AND u.revenue_district = 'Ramanathapuram'\nGROUP BY\n  u.revenue_district",
+      "errors": [],
+      "rows": [
+        [
+          "Ramanathapuram",
+          73
+        ]
+      ],
+      "explanation": "Sums the published total rioting cases registered in 2023 across all police units in Ramanathapuram revenue district.",
+      "input_tokens": 6834,
+      "output_tokens": 333,
+      "seconds": 6.6
+    },
+    {
+      "id": "h18",
+      "category": "lookup",
+      "question": "What was the total IPC crime count in Vellore in 2022?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.revenue_district,\n  SUM(f.incidence) AS total_ipc_crimes\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = f.police_unit_key\nWHERE\n  h.crime_head_code = 'total_cognizable_ipc'\n  AND f.year_key = 2022\n  AND u.revenue_district = 'Vellore'\nGROUP BY\n  u.revenue_district",
+      "errors": [],
+      "rows": [
+        [
+          "Vellore",
+          2336
+        ]
+      ],
+      "explanation": "Sums the registered total cognizable IPC cases in 2022 for all police units in Vellore revenue district.",
+      "input_tokens": 5884,
+      "output_tokens": 445,
+      "seconds": 3.9
+    },
+    {
+      "id": "h19",
+      "category": "spelling",
+      "question": "How bad is burglary in Madrs in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "WITH chennai AS (\n  SELECT\n    SUM(f.incidence) AS cases,\n    SUM(u.projected_population_lakhs) AS population_lakhs\n  FROM dw.fact_ipc_crime AS f\n  JOIN dw.dim_crime_head AS h\n    ON h.crime_head_key = f.crime_head_key\n  JOIN dw.dim_police_unit AS p\n    ON p.police_unit_key = f.police_unit_key\n  JOIN dw.fact_unit_year AS u\n    ON u.year_key = f.year_key AND u.police_unit_key = f.police_unit_key\n  WHERE\n    f.year_key = 2023\n    AND h.crime_head_code = 'burglary_total'\n    AND p.revenue_district = 'Chennai'\n    AND NOT u.projected_population_lakhs IS NULL\n), tn AS (\n  SELECT\n    SUM(f.incidence) AS cases,\n    SUM(u.projected_population_lakhs) AS population_lakhs\n  FROM dw.fact_ipc_crime AS f\n  JOIN dw.dim_crime_head AS h\n    ON h.crime_head_key = f.crime_head_key\n  JOIN dw.dim_police_unit AS p\n    ON p.police_unit_key = f.police_unit_key\n  JOIN dw.fact_unit_year AS u\n    ON u.year_key = f.year_key AND u.police_unit_key = f.police_unit_key\n  WHERE\n    f.year_key = 2023\n    AND h.crime_head_code = 'burglary_total'\n    AND NOT u.projected_population_lakhs IS NULL\n)\nSELECT\n  c.cases AS chennai_burglary_cases,\n  CAST(CAST(c.cases AS NUMERIC(18, 4)) / NULLIF(c.population_lakhs, 0) AS NUMERIC(9, 1)) AS chennai_rate_per_lakh,\n  t.cases AS tn_burglary_cases,\n  CAST(CAST(t.cases AS NUMERIC(18, 4)) / NULLIF(t.population_lakhs, 0) AS NUMERIC(9, 1)) AS tn_units_rate_per_lakh\nFROM chennai AS c\nCROSS JOIN tn AS t",
+      "errors": [],
+      "rows": [
+        [
+          368,
+          6.1,
+          5251,
+          6.8
+        ]
+      ],
+      "explanation": "Shows the number of total burglary cases registered in Chennai in 2023 and the rate per lakh population, alongside the same figures for all Tamil Nadu police units with a population area for comparison.",
+      "input_tokens": 5414,
+      "output_tokens": 1638,
+      "seconds": 11.6
+    },
+    {
+      "id": "h20",
+      "category": "trend",
+      "question": "How many total IPC cases were registered in Dharmapuri between 2019 and 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.revenue_district,\n  SUM(f.incidence) AS total_ipc_cases\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = f.police_unit_key\nWHERE\n  h.crime_head_code = 'total_cognizable_ipc'\n  AND u.revenue_district = 'Dharmapuri'\n  AND f.year_key BETWEEN 2019 AND 2023\nGROUP BY\n  u.revenue_district",
+      "errors": [],
+      "rows": [
+        [
+          "Dharmapuri",
+          30443
+        ]
+      ],
+      "explanation": "Adds up the registered total cognizable IPC cases for Dharmapuri district across the years 2019 to 2023 using the single grand-total crime head row.",
+      "input_tokens": 6230,
+      "output_tokens": 762,
+      "seconds": 6.4
+    },
+    {
+      "id": "h21",
+      "category": "unanswerable",
+      "question": "How many NDPS cases were registered in Tamil Nadu in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "The data cannot answer this: there is no NDPS crime head in the IPC crime table, and NDPS cases fall under Special and Local Laws, which are only available as a single combined SLL total per police unit, not broken down by Act.",
+      "input_tokens": 6226,
+      "output_tokens": 221,
+      "seconds": 2.1
+    },
+    {
+      "id": "h22",
+      "category": "unanswerable",
+      "question": "What was the average age of victims in rape cases in 2022?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "The data cannot answer this: fact_ipc_crime records only the number of rape cases and the number of victims per unit and year, with no victim age or any other demographic detail.",
+      "input_tokens": 6430,
+      "output_tokens": 144,
+      "seconds": 4.1
+    },
+    {
+      "id": "h23",
+      "category": "unanswerable",
+      "question": "How many cases were pending trial in Coimbatore at the end of 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "The data holds only registered cases (FIRs), victims and published rates per year, police unit and crime head, so it has no figures on cases pending trial, court disposal or case status, and this question cannot be answered.",
+      "input_tokens": 6640,
+      "output_tokens": 176,
+      "seconds": 2.6
+    },
+    {
+      "id": "h24",
+      "category": "unanswerable",
+      "question": "What was the value of property stolen in dacoity cases in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "The data holds only the number of registered cases, victims and published rates per crime head, and has no column for the value of property stolen, so this cannot be answered.",
+      "input_tokens": 6685,
+      "output_tokens": 148,
+      "seconds": 2.6
+    },
+    {
+      "id": "h25",
+      "category": "unanswerable",
+      "question": "How many IPC cases did Anna Nagar police station register in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "rows": [],
+      "explanation": "The data only reports IPC cases at the level of police units (districts, city commissionerates, railway and special units), not individual police stations, so Anna Nagar police station figures are not available.",
+      "input_tokens": 6398,
+      "output_tokens": 155,
+      "seconds": 2.7
+    }
+  ]
+}

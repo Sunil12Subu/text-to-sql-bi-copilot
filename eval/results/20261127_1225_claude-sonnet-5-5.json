@@ -1,0 +1,33 @@
+{
+  "model": "claude-sonnet-5-5",
+  "results": [
+    {
+      "id": "q14",
+      "category": "ranking",
+      "question": "Which railway police unit registered more IPC crimes in 2023, Railway Chennai or Railway Trichy?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  u.unit_name,\n  y.ipc_cases AS ipc_cases\nFROM dw.fact_unit_year AS y\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = y.police_unit_key\nWHERE\n  y.year_key = 2023\n  AND u.unit_type = 'railway'\n  AND u.unit_name IN ('Railway Chennai', 'Railway Trichy')\nORDER BY\n  y.ipc_cases DESC",
+      "errors": [],
+      "input_tokens": 6412,
+      "output_tokens": 330,
+      "seconds": 3.6
+    },
+    {
+      "id": "q28",
+      "category": "trend",
+      "question": "Which crime group grew the most in absolute cases between 2022 and 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\nTOP 1\n  h.crime_head_name,\n  SUM(CASE WHEN f.year_key = 2022 THEN f.incidence ELSE 0 END) AS cases_2022,\n  SUM(CASE WHEN f.year_key = 2023 THEN f.incidence ELSE 0 END) AS cases_2023,\n  SUM(CASE WHEN f.year_key = 2023 THEN f.incidence ELSE 0 END) - SUM(CASE WHEN f.year_key = 2022 THEN f.incidence ELSE 0 END) AS change_in_cases\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nWHERE\n  h.hierarchy_level = 1 AND f.year_key IN (2022, 2023)\nGROUP BY\n  h.crime_head_name\nORDER BY\n  change_in_cases DESC",
+      "errors": [],
+      "input_tokens": 6357,
+      "output_tokens": 943,
+      "seconds": 6.3
+    }
+  ]
+}

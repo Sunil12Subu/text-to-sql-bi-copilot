@@ -7,7 +7,10 @@ Lenient on presentation, strict on numbers:
   - column names and column order do not matter;
   - extra columns are fine (e.g. the copilot also shows the case count next to a rate);
   - numbers are compared after rounding to 1 decimal; text ignores case and spaces;
-  - row order only matters for TOP-n questions (rankings), where order IS the answer.
+  - row order only matters for TOP-n questions (rankings), where order IS the answer;
+  - for TOP-n questions, a longer ranked list also passes if its FIRST n rows match:
+    "Which district had the most murders?" answered with the full ranking, correct district
+    on top, is a correct answer. (A longer list for a non-ranking question still fails.)
 """
 
 from collections import Counter
@@ -34,10 +37,13 @@ def row_contains(predicted: tuple, gold: tuple) -> bool:
 
 
 def results_match(predicted: list[tuple], gold: list[tuple], ordered: bool) -> bool:
+    if ordered:
+        # Ranking: the first len(gold) rows must match, in order
+        if len(predicted) < len(gold):
+            return False
+        return all(row_contains(p, g) for p, g in zip(predicted, gold, strict=False))
     if len(predicted) != len(gold):
         return False
-    if ordered:
-        return all(row_contains(p, g) for p, g in zip(predicted, gold, strict=True))
     # Unordered: match each gold row to a different predicted row
     unused = list(predicted)
     for g in gold:

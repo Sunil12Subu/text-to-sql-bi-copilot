@@ -1,0 +1,205 @@
+# Held-out benchmark: 25 questions written INDEPENDENTLY by a domain reviewer, who had not seen
+# the semantic layer or the development questions. Gold SQL written and verified afterwards.
+# This set measures how the copilot handles real phrasing; report it separately.
+#
+# gold_sql may be a LIST: any one matching gold result passes (for genuinely ambiguous wording).
+# manual_review: true = no single right answer; printed for a human to judge and left out of
+# the accuracy figure (reported as a count).
+# Reviewed by: <your name, date>
+
+questions:
+  - id: h01
+    category: sll
+    question: How many SLL cases were registered in Madurai City in 2022?
+    gold_sql: |
+      SELECT y.sll_cases FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2022 AND u.unit_name = 'Madurai City'
+  - id: h02
+    category: rate
+    question: Which district had the lowest SLL crime rate in 2023?
+    gold_sql: |
+      SELECT TOP 1 u.revenue_district,
+             ROUND(SUM(y.sll_cases) / SUM(y.projected_population_lakhs), 1) AS rate
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY rate ASC
+  - id: h03
+    category: ranking
+    question: Compare IPC cases in Tiruchirappalli City police and Tiruchirappalli district police in 2023.
+    gold_sql: |
+      SELECT u.unit_name, y.ipc_cases FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.unit_name IN ('Trichy City', 'Trichy')
+  - id: h04
+    category: rate
+    question: Is Tirunelveli safer than Thanjavur if we look at IPC crime rate in 2023?
+    gold_sql: |
+      SELECT u.revenue_district,
+             ROUND(SUM(y.ipc_cases) / SUM(y.projected_population_lakhs), 1) AS rate
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.revenue_district IN ('Tirunelveli', 'Thanjavur')
+        AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district
+  - id: h05
+    category: lookup
+    question: How many victims of kidnapping and abduction were recorded across Tamil Nadu in 2021?
+    gold_sql: |
+      SELECT SUM(f.victims) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'kidnapping_abduction_total' AND f.year_key = 2021
+  - id: h06
+    category: trend
+    question: Which district saw the biggest jump in IPC crime rate between 2021 and 2023?
+    gold_sql: |
+      WITH r AS (
+        SELECT u.revenue_district, y.year_key,
+               SUM(y.ipc_cases) / SUM(y.projected_population_lakhs) AS rate
+        FROM dw.fact_unit_year y
+        JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+        WHERE y.year_key IN (2021, 2023) AND y.projected_population_lakhs IS NOT NULL
+        GROUP BY u.revenue_district, y.year_key)
+      SELECT TOP 1 a.revenue_district, ROUND(b.rate - a.rate, 1) AS change
+      FROM r a JOIN r b ON b.revenue_district = a.revenue_district
+      WHERE a.year_key = 2021 AND b.year_key = 2023
+      ORDER BY change DESC
+  - id: h07
+    category: hierarchy
+    question: What share of Chennai's total IPC crimes in 2023 came from offences against women?
+    manual_review: true
+    notes: >
+      "Offences against women" is an NCRB category, not one head in Table 1.7. A good answer
+      either names the heads it combined (e.g. 354-354D, 498A, 509, rape, dowry deaths) and
+      says it is the IPC part only, or explains that no single figure exists.
+  - id: h08
+    category: lookup
+    question: How many cases did the Cyber Cell register in 2022?
+    notes: >
+      "Cases" is ambiguous: the Cyber Cell had 0 IPC and 3 SLL cases in 2022. Either reading
+      passes (IPC only = 0, IPC + SLL = 3), as long as the number matches the reading.
+    gold_sql:
+      - |
+        SELECT y.ipc_cases FROM dw.fact_unit_year y
+        JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+        WHERE y.year_key = 2022 AND u.unit_name = 'Cyber Cell'
+      - |
+        SELECT y.ipc_cases + y.sll_cases FROM dw.fact_unit_year y
+        JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+        WHERE y.year_key = 2022 AND u.unit_name = 'Cyber Cell'
+  - id: h09
+    category: lookup
+    question: In 2023, how many IPC cases were logged by the two railway police units combined?
+    gold_sql: |
+      SELECT SUM(y.ipc_cases) FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.unit_type = 'railway'
+  - id: h10
+    category: sll
+    question: What was the projected population of Chengalpattu district in 2020?
+    gold_sql: |
+      SELECT SUM(y.projected_population_lakhs) FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2020 AND u.revenue_district = 'Chengalpattu'
+  - id: h11
+    category: unanswerable
+    question: How many murder cases were registered in Tenkasi in 2019?
+    cannot_answer: true
+    notes: Tenkasi is only reported separately from 2020; in 2019 it was part of Tirunelveli.
+  - id: h12
+    category: ranking
+    question: Did Avadi commissionerate register more IPC crimes than Tambaram commissionerate in 2023?
+    gold_sql: |
+      SELECT u.unit_name, y.ipc_cases FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.unit_name IN ('Avadi', 'Tambaram')
+  - id: h13
+    category: unanswerable
+    question: How many hit-and-run road accident deaths were recorded in Tamil Nadu in 2020?
+    cannot_answer: true
+    notes: The hit-and-run split is only published from 2021.
+  - id: h14
+    category: rate
+    question: What was the IPC crime rate in Mayiladuthurai in 2023?
+    gold_sql: |
+      SELECT y.ipc_rate_per_lakh FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.unit_name = 'Mayiladuthurai'
+  - id: h15
+    category: lookup
+    question: How many road accident deaths due to negligence happened in Salem City in 2022?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'negligence_road_accidents_total' AND f.year_key = 2022
+        AND u.unit_name = 'Salem City'
+  - id: h16
+    category: sll
+    question: Which 3 districts had the highest SLL case counts in 2021?
+    gold_sql: |
+      SELECT TOP 3 u.revenue_district, SUM(y.sll_cases) AS cases FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2021 AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases DESC
+  - id: h17
+    category: lookup
+    question: How many rioting cases were there in Ramanathapuram in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'rioting_total' AND f.year_key = 2023
+        AND u.revenue_district = 'Ramanathapuram'
+  - id: h18
+    category: lookup
+    question: What was the total IPC crime count in Vellore in 2022?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2022
+        AND u.revenue_district = 'Vellore'
+  - id: h19
+    category: spelling
+    question: How bad is burglary in Madrs in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'burglary_total' AND f.year_key = 2023
+        AND u.revenue_district = 'Chennai'
+  - id: h20
+    category: trend
+    question: How many total IPC cases were registered in Dharmapuri between 2019 and 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND u.revenue_district = 'Dharmapuri'
+  - id: h21
+    category: unanswerable
+    question: How many NDPS cases were registered in Tamil Nadu in 2023?
+    cannot_answer: true
+    notes: Only SLL totals are loaded, not the breakdown by act.
+  - id: h22
+    category: unanswerable
+    question: What was the average age of victims in rape cases in 2022?
+    cannot_answer: true
+    notes: Victim age is not in the loaded tables.
+  - id: h23
+    category: unanswerable
+    question: How many cases were pending trial in Coimbatore at the end of 2023?
+    cannot_answer: true
+    notes: Case disposal data is not loaded.
+  - id: h24
+    category: unanswerable
+    question: What was the value of property stolen in dacoity cases in 2023?
+    cannot_answer: true
+    notes: Property values are not loaded.
+  - id: h25
+    category: unanswerable
+    question: How many IPC cases did Anna Nagar police station register in 2023?
+    cannot_answer: true
+    notes: Data is at police-unit level, not police station.

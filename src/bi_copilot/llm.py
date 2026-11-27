@@ -11,7 +11,7 @@ a fake LLM: free, instant and repeatable. CI never calls the real API.
 from dataclasses import dataclass
 from typing import Protocol, TypeVar
 
-from anthropic import Anthropic
+from anthropic import Anthropic, APIConnectionError, APIStatusError
 from pydantic import BaseModel, Field
 
 from bi_copilot.config import get_settings
@@ -37,6 +37,10 @@ class Answer(BaseModel):
 T = TypeVar("T", bound=BaseModel)
 
 
+class LLMError(Exception):
+    """The model call failed or its reply was unusable (e.g. cut off). The agent may retry."""
+
+
 class LLM(Protocol):
     def ask(self, system: str, prompt: str, schema: type[T]) -> T: ...
 
@@ -51,7 +55,9 @@ class Usage:
 
 
 class ClaudeLLM:
-    def __init__(self, model: str | None = None, max_tokens: int = 2000):
+    # Generous on purpose: you pay only for tokens actually generated, and complex questions
+    # (multi-step rates, CTEs) can need a long reply. Too small -> the JSON is cut off.
+    def __init__(self, model: str | None = None, max_tokens: int = 8000):
         settings = get_settings()
         if settings.anthropic_api_key is None:
             raise RuntimeError("ANTHROPIC_API_KEY is not set in .env")
@@ -61,16 +67,25 @@ class ClaudeLLM:
         self.usage = Usage()
 
     def ask(self, system: str, prompt: str, schema: type[T]) -> T:
-        response = self.client.messages.parse(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": prompt}],
-            output_format=schema,
-        )
+        try:
+            response = self.client.messages.parse(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                system=system,
+                messages=[{"role": "user", "content": prompt}],
+                output_format=schema,
+            )
+        except APIStatusError as e:
+            if e.status_code in (401, 403):      # bad or missing API key: retrying cannot help
+                raise
+            raise LLMError(f"API error {e.status_code}") from e
+        except APIConnectionError as e:
+            raise LLMError("Could not reach the Claude API") from e
         self.usage.calls += 1
         self.usage.input_tokens += response.usage.input_tokens
         self.usage.output_tokens += response.usage.output_tokens
+        if response.stop_reason == "max_tokens":
+            raise LLMError("Reply was cut off at the token limit. Write a shorter query.")
         if response.parsed_output is None:
-            raise RuntimeError(f"No structured output (stop_reason={response.stop_reason})")
+            raise LLMError(f"No structured output (stop_reason={response.stop_reason})")
         return response.parsed_output

@@ -17,7 +17,7 @@ from langgraph.graph import END, START, StateGraph
 
 from bi_copilot.agent import prompts
 from bi_copilot.executor import QueryResult
-from bi_copilot.llm import LLM, Answer, SqlDraft
+from bi_copilot.llm import LLM, Answer, LLMError, SqlDraft
 from bi_copilot.semantic import SemanticLayer
 from bi_copilot.sql_guard import check_sql
 
@@ -60,7 +60,13 @@ def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
                                           state.get("draft_sql", ""), state["error"])
         else:
             prompt = prompts.sql_prompt(state["question"], state["context"])
-        draft = llm.ask(prompts.SQL_SYSTEM, prompt, SqlDraft)
+        try:
+            draft = llm.ask(prompts.SQL_SYSTEM, prompt, SqlDraft)
+        except LLMError as e:
+            # A failed or cut-off model reply counts as a failed attempt, not a crash
+            reason = f"Model: {e}"
+            return {"attempts": state["attempts"] + 1, "error": reason,
+                    "errors": [*state["errors"], reason], "draft_sql": "", "can_answer": True}
         return {
             "attempts": state["attempts"] + 1,
             "draft_sql": draft.sql,
@@ -89,7 +95,11 @@ def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
         prompt = prompts.answer_prompt(
             state["question"], state["context"], state["explanation"], state["assumptions"],
             state["columns"], state["rows"], state["truncated"])
-        reply = llm.ask(prompts.ANSWER_SYSTEM, prompt, Answer)
+        try:
+            reply = llm.ask(prompts.ANSWER_SYSTEM, prompt, Answer)
+        except LLMError:
+            # The numbers are already there; fall back to the query's own explanation
+            return {"answer": state["explanation"], "caveats": [], "status": "answered"}
         return {"answer": reply.answer, "caveats": reply.caveats, "status": "answered"}
 
     def done(state: AgentState) -> dict[str, Any]:
@@ -107,6 +117,8 @@ def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
 
     # --- Routing decisions (conditional edges) ---
     def after_generate(state: AgentState) -> str:
+        if state.get("error"):                  # the model call itself failed
+            return "retry" if state["attempts"] < max_attempts else "give_up"
         return "guard" if state["can_answer"] else "cannot_answer"
 
     def after_check(state: AgentState) -> str:
@@ -125,7 +137,9 @@ def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
 
     graph.add_edge(START, "retrieve")
     graph.add_edge("retrieve", "generate")
-    graph.add_conditional_edges("generate", after_generate)
+    graph.add_conditional_edges("generate", after_generate,
+                                {"guard": "guard", "cannot_answer": "cannot_answer",
+                                 "retry": "generate", "give_up": "give_up"})
     graph.add_conditional_edges("guard", after_check,
                                 {"ok": "execute", "retry": "generate", "give_up": "give_up"})
     graph.add_conditional_edges("execute", after_check,

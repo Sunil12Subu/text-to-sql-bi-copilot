@@ -21,8 +21,25 @@ def test_ranking_order_matters_for_top_n():
     assert results_match(swapped, gold, ordered=False)
 
 
-def test_row_count_must_match():
+def test_row_count_must_match_for_non_rankings():
     assert not results_match([(1,), (2,)], [(1,)], ordered=False)
+
+
+def test_full_ranking_with_the_right_answer_on_top_passes():
+    gold = [("Railway Chennai", 1318)]
+    predicted = [("Railway Chennai", 1318), ("Railway Trichy", 900)]
+    assert results_match(predicted, gold, ordered=True)
+
+
+def test_full_ranking_with_the_wrong_answer_on_top_fails():
+    gold = [("Railway Chennai", 1318)]
+    predicted = [("Railway Trichy", 900), ("Railway Chennai", 1318)]
+    assert not results_match(predicted, gold, ordered=True)
+
+
+def test_ranking_with_too_few_rows_fails():
+    gold = [("A", 3), ("B", 2), ("C", 1)]
+    assert not results_match([("A", 3), ("B", 2)], gold, ordered=True)
 
 
 def test_each_gold_row_needs_its_own_predicted_row():
