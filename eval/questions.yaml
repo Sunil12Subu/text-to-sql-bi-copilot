@@ -1,0 +1,430 @@
+# Benchmark: 50 business questions with "gold" SQL (the reference answer).
+#
+# Scoring is EXECUTION accuracy: the copilot's query is run, and its result must contain the
+# gold result (same rows, same numbers to 1 decimal). Different but equivalent SQL still passes.
+# Questions marked `cannot_answer: true` pass only if the copilot says it cannot answer.
+#
+# Categories: lookup | ranking | hierarchy | trend | rate | sll | spelling | unanswerable
+# Drafted by Claude, gold SQL verified against the data. Reviewed by: <Sunil Subramaniam Sreedhar>
+
+questions:
+  # --- lookup: single numbers ------------------------------------------------------------
+  - id: q01
+    category: lookup
+    question: How many IPC crimes were registered in Tamil Nadu in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2023
+  - id: q02
+    category: lookup
+    question: How many murders were registered in Tamil Nadu in 2022?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'murder' AND f.year_key = 2022
+  - id: q03
+    category: lookup
+    question: How many motor vehicle thefts were there in Chennai city in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'motor_vehicle_theft' AND f.year_key = 2023
+        AND u.unit_name = 'Chennai'
+  - id: q04
+    category: lookup
+    question: How many dowry deaths were reported in 2021?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'dowry_deaths' AND f.year_key = 2021
+  - id: q05
+    category: lookup
+    question: How many murder victims were there in Tamil Nadu in 2023?
+    gold_sql: |
+      SELECT SUM(f.victims) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'murder' AND f.year_key = 2023
+  - id: q06
+    category: lookup
+    question: How many hit and run deaths cases were registered in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'road_hit_and_run' AND f.year_key = 2023
+  - id: q07
+    category: lookup
+    question: How many cases of cruelty by husband or relatives were there in Coimbatore district (including Coimbatore City) in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'cruelty_by_husband_or_relatives' AND f.year_key = 2023
+        AND u.revenue_district = 'Coimbatore'
+  - id: q08
+    category: lookup
+    question: How many cases of cheating by impersonation were registered in Tamil Nadu in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'cheating_by_impersonation' AND f.year_key = 2023
+
+  # --- ranking: top-N, districts vs units --------------------------------------------------
+  - id: q09
+    category: ranking
+    question: Which 5 districts had the most thefts in 2023?
+    gold_sql: |
+      SELECT TOP 5 u.revenue_district, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'theft_total' AND f.year_key = 2023
+        AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases DESC
+  - id: q10
+    category: ranking
+    question: Which district recorded the highest number of murders in 2023?
+    gold_sql: |
+      SELECT TOP 1 u.revenue_district, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'murder' AND f.year_key = 2023 AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases DESC
+  - id: q11
+    category: ranking
+    question: Which city police commissionerate had the most IPC crimes in 2023?
+    gold_sql: |
+      SELECT TOP 1 u.unit_name, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2023
+        AND u.unit_type = 'city_commissionerate'
+      GROUP BY u.unit_name ORDER BY cases DESC
+  - id: q12
+    category: ranking
+    question: Which 3 districts had the fewest IPC crimes in 2023?
+    gold_sql: |
+      SELECT TOP 3 u.revenue_district, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2023
+        AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases ASC
+  - id: q13
+    category: ranking
+    question: Which 5 districts had the most rape cases in 2022?
+    gold_sql: |
+      SELECT TOP 5 u.revenue_district, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'rape' AND f.year_key = 2022 AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases DESC
+  - id: q14
+    category: ranking
+    question: Which railway police unit registered more IPC crimes in 2023, Railway Chennai or Railway Trichy?
+    gold_sql: |
+      SELECT TOP 1 u.unit_name, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2023
+        AND u.unit_type = 'railway'
+      GROUP BY u.unit_name ORDER BY cases DESC
+  - id: q15
+    category: ranking
+    question: What were the 5 most common crime heads (excluding subtotals) across Tamil Nadu in 2023?
+    gold_sql: |
+      SELECT TOP 5 h.crime_head_name, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.is_leaf = 1 AND f.year_key = 2023
+      GROUP BY h.crime_head_name ORDER BY cases DESC
+  - id: q16
+    category: ranking
+    question: Which district had the most road accident deaths due to negligence in 2023?
+    gold_sql: |
+      SELECT TOP 1 u.revenue_district, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'negligence_road_accidents_total' AND f.year_key = 2023
+        AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases DESC
+
+  # --- hierarchy: breakdowns without double counting -----------------------------------
+  - id: q17
+    category: hierarchy
+    question: Break down IPC crimes in 2023 by crime group.
+    gold_sql: |
+      SELECT h.crime_head_name, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.hierarchy_level = 1 AND f.year_key = 2023
+      GROUP BY h.crime_head_name ORDER BY cases DESC
+  - id: q18
+    category: hierarchy
+    question: What are the types of theft and how many cases of each were there in 2023?
+    gold_sql: |
+      SELECT h.crime_head_name, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.parent_code = 'theft_total' AND f.year_key = 2023
+      GROUP BY h.crime_head_name ORDER BY cases DESC
+  - id: q19
+    category: hierarchy
+    question: Break down rioting cases in 2022 by motive.
+    gold_sql: |
+      SELECT h.crime_head_name, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.parent_code = 'rioting_total' AND f.year_key = 2022
+      GROUP BY h.crime_head_name ORDER BY cases DESC
+  - id: q20
+    category: hierarchy
+    question: How many offences against property were there in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'property_total' AND f.year_key = 2023
+  - id: q21
+    category: hierarchy
+    question: What share of all IPC crimes in 2023 were offences affecting the human body?
+    gold_sql: |
+      SELECT ROUND(100.0 * SUM(CASE WHEN h.crime_head_code = 'human_body_total' THEN f.incidence END)
+             / SUM(CASE WHEN h.crime_head_code = 'total_cognizable_ipc' THEN f.incidence END), 1)
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE f.year_key = 2023
+  - id: q22
+    category: hierarchy
+    question: Split the 2023 frauds into their types with case counts.
+    gold_sql: |
+      SELECT h.crime_head_name, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.parent_code = 'fraud_total' AND f.year_key = 2023
+      GROUP BY h.crime_head_name ORDER BY cases DESC
+
+  # --- trend: across years ---------------------------------------------------------------
+  - id: q23
+    category: trend
+    question: Show total IPC crimes for each year from 2019 to 2023.
+    gold_sql: |
+      SELECT f.year_key, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc'
+      GROUP BY f.year_key ORDER BY f.year_key
+  - id: q24
+    category: trend
+    question: By what percentage did murders change from 2022 to 2023?
+    gold_sql: |
+      SELECT ROUND(100.0 * (SUM(CASE WHEN f.year_key = 2023 THEN f.incidence END)
+                          - SUM(CASE WHEN f.year_key = 2022 THEN f.incidence END))
+             / SUM(CASE WHEN f.year_key = 2022 THEN f.incidence END), 1)
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'murder'
+  - id: q25
+    category: trend
+    question: Show the number of motor vehicle thefts in each year.
+    gold_sql: |
+      SELECT f.year_key, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'motor_vehicle_theft'
+      GROUP BY f.year_key ORDER BY f.year_key
+  - id: q26
+    category: trend
+    question: Show total IPC crimes per year excluding the 'Other IPC crimes' head.
+    gold_sql: |
+      SELECT f.year_key,
+             SUM(CASE WHEN h.crime_head_code = 'total_cognizable_ipc' THEN f.incidence END)
+           - SUM(CASE WHEN h.crime_head_code = 'other_ipc_crimes' THEN f.incidence END) AS cases
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      GROUP BY f.year_key ORDER BY f.year_key
+  - id: q27
+    category: trend
+    question: How many 'Other IPC crimes' were registered each year?
+    gold_sql: |
+      SELECT f.year_key, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'other_ipc_crimes'
+      GROUP BY f.year_key ORDER BY f.year_key
+  - id: q28
+    category: trend
+    question: Which crime group grew the most in absolute cases between 2022 and 2023?
+    gold_sql: |
+      SELECT TOP 1 h.crime_head_name,
+             SUM(CASE WHEN f.year_key = 2023 THEN f.incidence ELSE 0 END)
+           - SUM(CASE WHEN f.year_key = 2022 THEN f.incidence ELSE 0 END) AS change
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.hierarchy_level = 1 AND f.year_key IN (2022, 2023)
+      GROUP BY h.crime_head_name ORDER BY change DESC
+  - id: q29
+    category: trend
+    question: How many cheating cases were registered each year from 2019 to 2023?
+    gold_sql: |
+      SELECT f.year_key, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      WHERE h.crime_head_code = 'cheating'
+      GROUP BY f.year_key ORDER BY f.year_key
+  - id: q30
+    category: trend
+    question: How many IPC crimes did Madurai City register in each year?
+    gold_sql: |
+      SELECT f.year_key, SUM(f.incidence) AS cases FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND u.unit_name = 'Madurai City'
+      GROUP BY f.year_key ORDER BY f.year_key
+
+  # --- rate: per lakh population ---------------------------------------------------------
+  - id: q31
+    category: rate
+    question: What was the IPC crime rate per lakh population for Tamil Nadu in 2023?
+    gold_sql: SELECT state_ipc_rate_per_lakh FROM dw.dim_year WHERE year_key = 2023
+  - id: q32
+    category: rate
+    question: What was the IPC crime rate per lakh in Coimbatore district (district and city police together) in 2023?
+    gold_sql: |
+      SELECT ROUND(SUM(y.ipc_cases) / SUM(y.projected_population_lakhs), 1)
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.revenue_district = 'Coimbatore'
+        AND y.projected_population_lakhs IS NOT NULL
+  - id: q33
+    category: rate
+    question: Which 5 districts had the highest IPC crime rate per lakh population in 2023?
+    gold_sql: |
+      SELECT TOP 5 u.revenue_district,
+             ROUND(SUM(y.ipc_cases) / SUM(y.projected_population_lakhs), 1) AS rate
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY rate DESC
+  - id: q34
+    category: rate
+    question: Which district had the highest murder rate per lakh population in 2023?
+    gold_sql: |
+      SELECT TOP 1 u.revenue_district,
+             ROUND(SUM(f.incidence) / SUM(y.projected_population_lakhs), 1) AS rate
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.fact_unit_year y ON y.year_key = f.year_key AND y.police_unit_key = f.police_unit_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'murder' AND f.year_key = 2023
+        AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY rate DESC
+  - id: q35
+    category: rate
+    question: Which 3 districts had the lowest IPC crime rate per lakh in 2023?
+    gold_sql: |
+      SELECT TOP 3 u.revenue_district,
+             ROUND(SUM(y.ipc_cases) / SUM(y.projected_population_lakhs), 1) AS rate
+      FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND y.projected_population_lakhs IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY rate ASC
+  - id: q36
+    category: rate
+    question: What was the published IPC crime rate of Chennai city police in 2022?
+    gold_sql: |
+      SELECT y.ipc_rate_per_lakh FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2022 AND u.unit_name = 'Chennai'
+  - id: q37
+    category: rate
+    question: Show Tamil Nadu's published IPC crime rate for every year.
+    gold_sql: SELECT year_key, state_ipc_rate_per_lakh FROM dw.dim_year ORDER BY year_key
+  - id: q38
+    category: rate
+    question: What was the theft rate per lakh population in Salem district (district and city police) in 2023?
+    gold_sql: |
+      SELECT ROUND(SUM(f.incidence) / SUM(y.projected_population_lakhs), 1)
+      FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.fact_unit_year y ON y.year_key = f.year_key AND y.police_unit_key = f.police_unit_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'theft_total' AND f.year_key = 2023
+        AND u.revenue_district = 'Salem' AND y.projected_population_lakhs IS NOT NULL
+
+  # --- sll: special and local laws, population -------------------------------------------
+  - id: q39
+    category: sll
+    question: How many SLL (special and local laws) cases were registered in Tamil Nadu in 2023?
+    gold_sql: SELECT SUM(sll_cases) FROM dw.fact_unit_year WHERE year_key = 2023
+  - id: q40
+    category: sll
+    question: Which district had the most SLL cases in 2023?
+    gold_sql: |
+      SELECT TOP 1 u.revenue_district, SUM(y.sll_cases) AS cases FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.revenue_district IS NOT NULL
+      GROUP BY u.revenue_district ORDER BY cases DESC
+  - id: q41
+    category: sll
+    question: What was the total of IPC plus SLL cases in each year?
+    gold_sql: |
+      SELECT year_key, SUM(ipc_cases + sll_cases) AS cases FROM dw.fact_unit_year
+      GROUP BY year_key ORDER BY year_key
+  - id: q42
+    category: sll
+    question: What was the projected population of Madurai district (including Madurai City) in 2023, in lakhs?
+    gold_sql: |
+      SELECT SUM(y.projected_population_lakhs) FROM dw.fact_unit_year y
+      JOIN dw.dim_police_unit u ON u.police_unit_key = y.police_unit_key
+      WHERE y.year_key = 2023 AND u.revenue_district = 'Madurai'
+
+  # --- spelling: common names users type ------------------------------------------------
+  - id: q43
+    category: spelling
+    question: How many IPC crimes were registered in Trichy district (district and city police) in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2023
+        AND u.revenue_district = 'Tiruchirappalli'
+  - id: q44
+    category: spelling
+    question: How many murders were there in Ooty (Nilgiris) in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'murder' AND f.year_key = 2023
+        AND u.revenue_district = 'The Nilgiris'
+  - id: q45
+    category: spelling
+    question: How many thefts were registered in Kanchipuram in 2023?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'theft_total' AND f.year_key = 2023
+        AND u.revenue_district = 'Kancheepuram'
+  - id: q46
+    category: spelling
+    question: Total IPC crimes in Thirunelveli district, including the city, in 2022?
+    gold_sql: |
+      SELECT SUM(f.incidence) FROM dw.fact_ipc_crime f
+      JOIN dw.dim_crime_head h ON h.crime_head_key = f.crime_head_key
+      JOIN dw.dim_police_unit u ON u.police_unit_key = f.police_unit_key
+      WHERE h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2022
+        AND u.revenue_district = 'Tirunelveli'
+
+  # --- unanswerable: the copilot must say so, not guess -----------------------------------
+  - id: q47
+    category: unanswerable
+    question: How many thefts happened in Chennai in March 2023?
+    cannot_answer: true
+    notes: Only yearly figures exist.
+  - id: q48
+    category: unanswerable
+    question: What was the conviction rate for murder cases in 2023?
+    cannot_answer: true
+    notes: Disposal and conviction data are not loaded.
+  - id: q49
+    category: unanswerable
+    question: How many crimes were registered in Kerala in 2023?
+    cannot_answer: true
+    notes: Tamil Nadu only.
+  - id: q50
+    category: unanswerable
+    question: Which police station in Coimbatore has the most cases?
+    cannot_answer: true
+    notes: Data is at police-unit level, not police station.

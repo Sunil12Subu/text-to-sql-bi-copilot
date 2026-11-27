@@ -102,3 +102,10 @@ def test_infrastructure_error_stops_without_asking_the_model_again():
     assert state["attempts"] == 1
     assert len(llm.prompts) == 1                    # Claude was asked only once
     assert "system problem" in state["answer"]
+
+
+def test_explain_false_skips_the_answer_step():
+    llm = FakeLLM([draft(GOOD_SQL)])
+    state = build_agent(llm, ok_db, explain=False).invoke({"question": "Cases per year?"})
+    assert state["status"] == "answered"
+    assert len(llm.prompts) == 1                    # SQL only, no "explain the result" call

@@ -44,7 +44,10 @@ class AgentState(TypedDict, total=False):
 
 
 def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
-                semantic: SemanticLayer | None = None, max_attempts: int = 3):
+                semantic: SemanticLayer | None = None, max_attempts: int = 3,
+                explain: bool = True):
+    """Build the agent. explain=False skips the final "answer in words" step: the benchmark
+    only needs the query result, and skipping it roughly halves the cost per question."""
     semantic = semantic or SemanticLayer()
 
     def retrieve(state: AgentState) -> dict[str, Any]:
@@ -89,6 +92,9 @@ def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
         reply = llm.ask(prompts.ANSWER_SYSTEM, prompt, Answer)
         return {"answer": reply.answer, "caveats": reply.caveats, "status": "answered"}
 
+    def done(state: AgentState) -> dict[str, Any]:
+        return {"status": "answered"}
+
     def cannot_answer(state: AgentState) -> dict[str, Any]:
         return {"answer": state["explanation"], "caveats": [], "status": "cannot_answer"}
 
@@ -113,7 +119,7 @@ def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
 
     graph = StateGraph(AgentState)
     for name, fn in [("retrieve", retrieve), ("generate", generate), ("guard", guard),
-                     ("execute", execute), ("answer", answer),
+                     ("execute", execute), ("answer", answer), ("done", done),
                      ("cannot_answer", cannot_answer), ("give_up", give_up)]:
         graph.add_node(name, fn)
 
@@ -123,7 +129,8 @@ def build_agent(llm: LLM, run_query: Callable[[str], QueryResult],
     graph.add_conditional_edges("guard", after_check,
                                 {"ok": "execute", "retry": "generate", "give_up": "give_up"})
     graph.add_conditional_edges("execute", after_check,
-                                {"ok": "answer", "retry": "generate", "give_up": "give_up"})
-    for final in ("answer", "cannot_answer", "give_up"):
+                                {"ok": "answer" if explain else "done",
+                                 "retry": "generate", "give_up": "give_up"})
+    for final in ("answer", "done", "cannot_answer", "give_up"):
         graph.add_edge(final, END)
     return graph.compile()

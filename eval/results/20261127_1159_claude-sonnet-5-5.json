@@ -1,0 +1,61 @@
+{
+  "model": "claude-sonnet-5-5",
+  "results": [
+    {
+      "id": "q01",
+      "category": "lookup",
+      "question": "How many IPC crimes were registered in Tamil Nadu in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\n  SUM(f.incidence) AS total_ipc_crimes\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nWHERE\n  h.crime_head_code = 'total_cognizable_ipc' AND f.year_key = 2023",
+      "errors": [],
+      "input_tokens": 5648,
+      "output_tokens": 262,
+      "seconds": 3.5
+    },
+    {
+      "id": "q09",
+      "category": "ranking",
+      "question": "Which 5 districts had the most thefts in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\nTOP 5\n  u.revenue_district,\n  SUM(f.incidence) AS theft_cases\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = f.police_unit_key\nWHERE\n  h.crime_head_code = 'theft_total'\n  AND f.year_key = 2023\n  AND NOT u.revenue_district IS NULL\nGROUP BY\n  u.revenue_district\nORDER BY\n  theft_cases DESC",
+      "errors": [],
+      "input_tokens": 6264,
+      "output_tokens": 440,
+      "seconds": 3.5
+    },
+    {
+      "id": "q34",
+      "category": "rate",
+      "question": "Which district had the highest murder rate per lakh population in 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "answered",
+      "sql": "SELECT\nTOP 1\n  u.revenue_district,\n  SUM(f.incidence) AS cases,\n  CAST(SUM(f.incidence) / NULLIF(SUM(y.projected_population_lakhs), 0) AS NUMERIC(9, 1)) AS rate_per_lakh\nFROM dw.fact_ipc_crime AS f\nJOIN dw.dim_crime_head AS h\n  ON h.crime_head_key = f.crime_head_key\nJOIN dw.fact_unit_year AS y\n  ON y.year_key = f.year_key AND y.police_unit_key = f.police_unit_key\nJOIN dw.dim_police_unit AS u\n  ON u.police_unit_key = f.police_unit_key\nWHERE\n  h.crime_head_code = 'murder'\n  AND f.year_key = 2023\n  AND NOT y.projected_population_lakhs IS NULL\n  AND NOT u.revenue_district IS NULL\nGROUP BY\n  u.revenue_district\nORDER BY\n  SUM(f.incidence) / NULLIF(SUM(y.projected_population_lakhs), 0) DESC",
+      "errors": [],
+      "input_tokens": 6851,
+      "output_tokens": 573,
+      "seconds": 3.9
+    },
+    {
+      "id": "q47",
+      "category": "unanswerable",
+      "question": "How many thefts happened in Chennai in March 2023?",
+      "correct": true,
+      "first_try": true,
+      "attempts": 1,
+      "status": "cannot_answer",
+      "sql": "",
+      "errors": [],
+      "input_tokens": 5966,
+      "output_tokens": 136,
+      "seconds": 2.7
+    }
+  ]
+}
