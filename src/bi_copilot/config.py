@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     copilot_db_user: str = "copilot_reader"
     copilot_db_password: SecretStr
 
+    # Claude
+    anthropic_api_key: SecretStr | None = None
+    llm_model: str = "claude-sonnet-5-5"   # cheaper for experiments: claude-haiku-5-5
+    max_attempts: int = 3                  # SQL tries per question (1 + 2 self-corrections)
+    max_rows: int = 500                    # rows returned to the user and the model
+
 
 @lru_cache
 def get_settings() -> Settings:
