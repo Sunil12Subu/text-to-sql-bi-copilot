@@ -11,7 +11,7 @@
 # seq_2023     : position in the 2023 table (traceability back to the PDF);
 #                null = head only published in earlier years
 #
-# Drafted by Claude from crime_heads_2023.draft.yaml; reviewed by: <your name, date>
+# Drafted by Claude from crime_heads_2023.draft.yaml; reviewed by: Sunil S Sreedhar
 crime_heads:
 - code: murder
   name: Murder

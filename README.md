@@ -9,7 +9,7 @@ The data comes from the official SCRB "Crime Review - Tamil Nadu" reports. I ext
 the PDFs, checked it against the reports' own totals, modelled it as a star schema in SQL Server
 and put a Claude-based text-to-SQL agent on top.
 
-<!-- Add a screenshot or GIF here: ![Demo](docs/demo.gif) -->
+![Demo: asking for the 5 districts with the highest IPC crime rate in 2023](docs/demo.gif)
 
 ## Results
 

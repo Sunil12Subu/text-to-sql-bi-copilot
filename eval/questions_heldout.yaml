@@ -5,7 +5,7 @@
 # gold_sql may be a LIST: any one matching gold result passes (for genuinely ambiguous wording).
 # manual_review: true = no single right answer; printed for a human to judge and left out of
 # the accuracy figure (reported as a count).
-# Reviewed by: <your name, date>
+# Reviewed by: Sunil S Sreedhar
 
 questions:
   - id: h01

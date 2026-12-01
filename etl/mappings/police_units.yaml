@@ -10,7 +10,7 @@
 # first_year / last_year are NOT stored here: transform.py works them out from the data.
 #
 # Drafted by Claude - PLEASE VERIFY revenue_district and boundary_note (domain knowledge).
-# Reviewed by: <your name, date>
+# Reviewed by: Sunil S Sreedhar
 # Rows the report uses for the STATE TOTAL ("TOTAL", "Total Districts") are not units.
 police_units:
 - code: ariyalur
