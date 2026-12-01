@@ -1,0 +1,17 @@
+# Files Docker must NOT copy into the build. Most important: secrets.
+.env
+.env.*
+!.env.example
+
+# Big or local-only folders
+.git
+.venv
+data/
+eval/
+tests/
+tn-crime-raw/
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.vscode
+*.code-workspace

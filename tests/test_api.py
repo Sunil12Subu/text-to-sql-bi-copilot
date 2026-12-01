@@ -72,3 +72,9 @@ def test_api_key_required_when_configured(client):
     assert client.post("/ask", json={"question": "Thefts?"}).status_code == 401
     ok = client.post("/ask", json={"question": "Thefts?"}, headers={"X-API-Key": "secret-key"})
     assert ok.status_code == 200
+
+
+def test_blank_api_key_means_no_key(monkeypatch):
+    """docker-compose passes API_KEY="" when none is set: that must NOT become a required key."""
+    monkeypatch.setenv("API_KEY", "")
+    assert Settings(_env_file=None, copilot_db_password="unused").api_key is None

@@ -1,3 +1,11 @@
+# The whole app with one command:   docker compose up -d --build
+#
+#   browser --> ui (Streamlit :8501) --> api (FastAPI :8000) --> sqlserver (:1433)
+#                                              |
+#                                              +--> Claude API
+#
+# Inside Docker the services find each other by SERVICE NAME (api, sqlserver), not localhost.
+
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -19,6 +27,47 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s                # SQL Server takes ~20-30 s to start the first time
+
+  api:
+    build: .
+    image: bi-copilot:latest
+    container_name: bi-api
+    restart: unless-stopped
+    # Least privilege: pass ONLY the secrets the API needs. Not env_file: .env, which would
+    # also hand it the SQL Server admin (sa) password.
+    environment:
+      MSSQL_HOST: sqlserver
+      COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:?set COPILOT_DB_PASSWORD in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set ANTHROPIC_API_KEY in .env}
+      LLM_MODEL: ${LLM_MODEL:-claude-sonnet-5-5}
+      API_KEY: ${API_KEY:-}            # empty = no key required (fine on your laptop only)
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      sqlserver:
+        condition: service_healthy     # wait until SQL Server accepts logins
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  ui:
+    build: .                           # same image as the api (cached, so built only once)
+    image: bi-copilot:latest           # ...with a different start command
+    container_name: bi-ui
+    restart: unless-stopped
+    command: ["streamlit", "run", "ui/app.py", "--server.headless", "true",
+              "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      COPILOT_API_URL: http://api:8000
+      API_KEY: ${API_KEY:-}            # the UI never gets the database or Claude keys
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   mssqldata:
