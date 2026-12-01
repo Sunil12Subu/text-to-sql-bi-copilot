@@ -1,7 +1,7 @@
 [project]
 name = "bi-copilot"
 version = "0.1.0"
-description = "Add your description here"
+description = "Text-to-SQL BI copilot over Tamil Nadu crime statistics (SCRB Crime Review 2019-2023)."
 readme = "README.md"
 authors = [
     { name = "Sunil12Subu", email = "sunil.subramaniam.s@gmail.com" }
@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.14.0",
+    "fastapi>=0.165.0",
     "langgraph>=1.2.24",
     "pandas>=3.1.1",
     "pdfplumber>=0.11.11",
@@ -17,6 +18,7 @@ dependencies = [
     "pyyaml>=6.0.4",
     "sqlalchemy>=2.1.9",
     "sqlglot>=30.35.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [build-system]
@@ -25,6 +27,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.16.2",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]

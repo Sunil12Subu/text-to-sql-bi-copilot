@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     max_attempts: int = 3                  # SQL tries per question (1 + 2 self-corrections)
     max_rows: int = 500                    # rows returned to the user and the model
 
+    # API: if set, every /ask call must send it in the X-API-Key header
+    api_key: SecretStr | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:
