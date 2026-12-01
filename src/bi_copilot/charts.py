@@ -28,6 +28,11 @@ def _is_year_column(name: str, values: list) -> bool:
     return looks_like_year and ("year" in name.lower() or len(set(values)) == len(values))
 
 
+def _is_sorted(values: list) -> bool:
+    nums = [v for v in values if v is not None]
+    return nums in (sorted(nums), sorted(nums, reverse=True)) and len(set(nums)) > 1
+
+
 def choose_chart(columns: list[str], rows: list[tuple]) -> ChartSpec | None:
     if len(rows) < 2 or len(columns) < 2:
         return None  # a single number needs no chart
@@ -57,16 +62,16 @@ def choose_chart(columns: list[str], rows: list[tuple]) -> ChartSpec | None:
 
     # 2) Comparison: one text column (names) plus a numeric column
     label_col = next((c for c, v in by_column.items() if all(isinstance(x, str) for x in v)), None)
-    value_col = next(
-        (
-            c
-            for c, v in by_column.items()
-            if c != label_col
-            and all(_is_number(x) for x in v if x is not None)
-            and any(x is not None for x in v)
-        ),
-        None,
-    )
+    numeric = [
+        c
+        for c, v in by_column.items()
+        if c != label_col
+        and all(_is_number(x) for x in v if x is not None)
+        and any(x is not None for x in v)
+    ]
+    # Plot the column the rows are ranked by; otherwise the last numeric column
+    value_col = next((c for c in numeric if _is_sorted(by_column[c])), None)
+    value_col = value_col or (numeric[-1] if numeric else None)
     if label_col and value_col and len(rows) <= MAX_BARS:
         return ChartSpec(
             kind="bar",

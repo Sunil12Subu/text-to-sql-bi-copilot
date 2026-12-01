@@ -32,3 +32,5 @@ htmlcov/
 *.code-workspace
 Thumbs.db
 .DS_Store
+# --- Raw screen recordings (the README uses docs/demo.gif) ---
+docs/*.mp4

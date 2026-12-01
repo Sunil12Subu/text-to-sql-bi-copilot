@@ -40,3 +40,10 @@ def test_titles_are_readable():
     rows = [("Chennai", 1.0), ("Salem", 2.0)]
     spec = choose_chart(["revenue_district", "ipc_rate_per_lakh"], rows)
     assert spec.title == "IPC rate per lakh people by revenue district"
+
+
+def test_bar_chart_plots_the_column_the_ranking_is_sorted_by():
+    # Top districts by rate: cases come first but are not in order, the rate is
+    rows = [("Kancheepuram", 6409, 660.7), ("Tirunelveli", 8968, 506.7), ("Theni", 4683, 352.1)]
+    spec = choose_chart(["revenue_district", "ipc_cases", "ipc_rate_per_lakh"], rows)
+    assert spec.y == "ipc_rate_per_lakh"
