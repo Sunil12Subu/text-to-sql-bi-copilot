@@ -59,11 +59,20 @@ def choose_chart(columns: list[str], rows: list[tuple]) -> ChartSpec | None:
     return None
 
 
+# Abbreviations that should stay in capitals, and words to tidy, in chart titles.
+_ACRONYMS = {"ipc", "sll", "yoy", "scrb", "ncrb"}
+_REPLACE = {"pct": "%", "per lakh": "per lakh people"}
+
+
 def _words(column: str) -> str:
-    """'revenue_district' -> 'revenue district'."""
-    return column.replace("_", " ").strip()
+    """'year_key' -> 'year', 'ipc_cases' -> 'IPC cases'."""
+    text = column.removesuffix("_key").replace("_", " ").strip()
+    for old, new in _REPLACE.items():
+        text = text.replace(old, new)
+    return " ".join(w.upper() if w in _ACRONYMS else w for w in text.split())
 
 
 def _label(column: str) -> str:
-    """'ipc_rate_per_lakh' -> 'Ipc rate per lakh' (good enough for a chart title)."""
-    return _words(column).capitalize()
+    """Like _words, capitalised: 'ipc_rate_per_lakh' -> 'IPC rate per lakh people'."""
+    text = _words(column)
+    return text[:1].upper() + text[1:]

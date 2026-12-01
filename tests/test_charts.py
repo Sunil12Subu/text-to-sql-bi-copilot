@@ -32,3 +32,11 @@ def test_year_column_is_found_by_its_values_too():
 
 def test_text_without_numbers_gets_no_chart():
     assert choose_chart(["unit", "type"], [("Avadi", "city"), ("Salem", "district")]) is None
+
+
+def test_titles_are_readable():
+    spec = choose_chart(["year_key", "ipc_cases"], [(2019, 5), (2020, 7)])
+    assert spec.title == "IPC cases by year"
+    rows = [("Chennai", 1.0), ("Salem", 2.0)]
+    spec = choose_chart(["revenue_district", "ipc_rate_per_lakh"], rows)
+    assert spec.title == "IPC rate per lakh people by revenue district"
