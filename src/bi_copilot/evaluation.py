@@ -1,14 +1,14 @@
 """Scoring for the benchmark: does the copilot's result match the gold result?
 
-EXECUTION accuracy: we compare query RESULTS, not SQL text. Two different queries that return
+Execution accuracy: compares query results, not SQL text. Two different queries that return
 the same numbers are both correct, e.g. `x IS NOT NULL` vs `NOT x IS NULL`.
 
 Lenient on presentation, strict on numbers:
   - column names and column order do not matter;
   - extra columns are fine (e.g. the copilot also shows the case count next to a rate);
   - numbers are compared after rounding to 1 decimal; text ignores case and spaces;
-  - row order only matters for TOP-n questions (rankings), where order IS the answer;
-  - for TOP-n questions, a longer ranked list also passes if its FIRST n rows match:
+  - row order only matters for TOP-n questions (rankings), where order is the answer;
+  - for TOP-n questions, a longer ranked list also passes if its first n rows match:
     "Which district had the most murders?" answered with the full ranking, correct district
     on top, is a correct answer. (A longer list for a non-ranking question still fails.)
 """
@@ -24,7 +24,7 @@ def normalise(value) -> str:
     if isinstance(value, int | float):
         return f"{round(float(value), 1):.1f}"
     try:
-        return f"{round(float(value), 1):.1f}"      # numbers that arrived as text, e.g. "105"
+        return f"{round(float(value), 1):.1f}"  # numbers that arrived as text, e.g. "105"
     except (TypeError, ValueError):
         return str(value).strip().lower()
 

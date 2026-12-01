@@ -1,7 +1,6 @@
 """Agent tests with a FAKE LLM and a FAKE database: no API calls, no cost, same result every run.
 
-They test OUR logic - routing, the retry loop, the guard, giving up - not Claude's SQL skills.
-(Claude's SQL skills are measured separately by the benchmark in eval/.)
+These cover routing, retries, the guard and giving up. SQL quality is measured by eval/.
 """
 
 from bi_copilot.agent.graph import build_agent
@@ -47,7 +46,7 @@ def test_guard_rejection_is_fed_back_and_corrected():
     assert state["status"] == "answered"
     assert state["attempts"] == 2
     assert "SQL guard" in state["errors"][0]
-    assert "Only SELECT" in llm.prompts[1]          # the model saw why it failed
+    assert "Only SELECT" in llm.prompts[1]  # the model saw why it failed
 
 
 def test_database_error_is_fed_back_and_corrected():
@@ -77,8 +76,16 @@ def test_unanswerable_question_skips_the_database():
     def must_not_run(sql: str) -> QueryResult:
         raise AssertionError("database should not be called")
 
-    llm = FakeLLM([SqlDraft(can_answer=False, sql="", assumptions=[],
-                            explanation="Monthly figures are not in the data.")])
+    llm = FakeLLM(
+        [
+            SqlDraft(
+                can_answer=False,
+                sql="",
+                assumptions=[],
+                explanation="Monthly figures are not in the data.",
+            )
+        ]
+    )
     state = build_agent(llm, must_not_run).invoke({"question": "Thefts in March 2023?"})
     assert state["status"] == "cannot_answer"
     assert "Monthly" in state["answer"]
@@ -93,6 +100,7 @@ def test_retrieval_context_reaches_the_model():
 
 def test_infrastructure_error_stops_without_asking_the_model_again():
     """Database down is not the model's fault: no retries, no wasted API calls."""
+
     def database_down(sql: str) -> QueryResult:
         return QueryResult(error="Cannot connect to the database.", retryable=False)
 
@@ -100,7 +108,7 @@ def test_infrastructure_error_stops_without_asking_the_model_again():
     state = build_agent(llm, database_down).invoke({"question": "Cases per year?"})
     assert state["status"] == "failed"
     assert state["attempts"] == 1
-    assert len(llm.prompts) == 1                    # Claude was asked only once
+    assert len(llm.prompts) == 1  # Claude was asked only once
     assert "system problem" in state["answer"]
 
 
@@ -108,7 +116,7 @@ def test_explain_false_skips_the_answer_step():
     llm = FakeLLM([draft(GOOD_SQL)])
     state = build_agent(llm, ok_db, explain=False).invoke({"question": "Cases per year?"})
     assert state["status"] == "answered"
-    assert len(llm.prompts) == 1                    # SQL only, no "explain the result" call
+    assert len(llm.prompts) == 1  # SQL only, no "explain the result" call
 
 
 class FlakyLLM(FakeLLM):

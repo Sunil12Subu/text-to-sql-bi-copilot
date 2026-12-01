@@ -1,51 +1,42 @@
-# The whole app with one command:   docker compose up -d --build
-#
-#   browser --> ui (Streamlit :8501) --> api (FastAPI :8000) --> sqlserver (:1433)
-#                                              |
-#                                              +--> Claude API
-#
-# Inside Docker the services find each other by SERVICE NAME (api, sqlserver), not localhost.
-
+# Usage: docker compose up -d --build
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: bi-sqlserver
     restart: unless-stopped
     environment:
-      ACCEPT_EULA: "Y"                 # required: accepts Microsoft's licence terms
-      MSSQL_PID: Developer             # free edition, full features, NOT for production use
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
-      MSSQL_MEMORY_LIMIT_MB: 2048      # cap SQL Server at 2 GB of your 16 GB
+      MSSQL_MEMORY_LIMIT_MB: 2048
     ports:
-      - "127.0.0.1:1433:1433"          # 1433 = SQL Server's standard port; laptop-only
+      - "127.0.0.1:1433:1433"
     volumes:
-      - mssqldata:/var/opt/mssql       # databases survive container restarts
+      - mssqldata:/var/opt/mssql
     healthcheck:
-      # Healthy = we can log in and run SELECT 1. -C trusts the container's self-signed certificate.
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" -b -o /dev/null"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s                # SQL Server takes ~20-30 s to start the first time
+      start_period: 30s
 
   api:
     build: .
     image: bi-copilot:latest
     container_name: bi-api
     restart: unless-stopped
-    # Least privilege: pass ONLY the secrets the API needs. Not env_file: .env, which would
-    # also hand it the SQL Server admin (sa) password.
+    # Only the secrets the API needs (no sa password)
     environment:
       MSSQL_HOST: sqlserver
       COPILOT_DB_PASSWORD: ${COPILOT_DB_PASSWORD:?set COPILOT_DB_PASSWORD in .env}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set ANTHROPIC_API_KEY in .env}
       LLM_MODEL: ${LLM_MODEL:-claude-sonnet-5-5}
-      API_KEY: ${API_KEY:-}            # empty = no key required (fine on your laptop only)
+      API_KEY: ${API_KEY:-}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
       sqlserver:
-        condition: service_healthy     # wait until SQL Server accepts logins
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
@@ -54,15 +45,15 @@ services:
       start_period: 15s
 
   ui:
-    build: .                           # same image as the api (cached, so built only once)
-    image: bi-copilot:latest           # ...with a different start command
+    build: .
+    image: bi-copilot:latest
     container_name: bi-ui
     restart: unless-stopped
     command: ["streamlit", "run", "ui/app.py", "--server.headless", "true",
               "--server.address", "0.0.0.0", "--server.port", "8501"]
     environment:
       COPILOT_API_URL: http://api:8000
-      API_KEY: ${API_KEY:-}            # the UI never gets the database or Claude keys
+      API_KEY: ${API_KEY:-}
     ports:
       - "127.0.0.1:8501:8501"
     depends_on:

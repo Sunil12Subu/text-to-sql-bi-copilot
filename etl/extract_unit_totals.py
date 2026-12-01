@@ -3,7 +3,7 @@
 Both tables have the same simple layout, one line per unit:
     S.No | Unit | cases (year-2) | cases (year-1) | cases (year) | % share | population | rate
 
-We keep the CURRENT year's columns. (The two earlier years are cross-checked with older reports.)
+Only the current year's columns are kept (earlier years are cross-checked with older reports).
 
 Usage:
     uv run python etl/extract_unit_totals.py            # all years
@@ -67,18 +67,26 @@ def extract_year(year: int) -> Path:
         sll = parse_rows(find_page(pdf, TABLES["sll"]))
 
     if set(ipc) != set(sll):
-        raise SystemExit(f"{year}: units differ between Table 1.4 and 1.5: "
-                         f"{sorted(set(ipc) ^ set(sll))}")
+        raise SystemExit(
+            f"{year}: units differ between Table 1.4 and 1.5: {sorted(set(ipc) ^ set(sll))}"
+        )
     records = []
     for unit, i in ipc.items():
         s = sll[unit]
         if i["population"] != s["population"]:
             raise SystemExit(f"{year}: population for {unit} differs between the two tables")
-        records.append({
-            "year": year, "s_no": i["s_no"], "unit_raw": unit,
-            "ipc_cases": i["cases"], "sll_cases": s["cases"],
-            "population_lakhs": i["population"], "ipc_rate": i["rate"], "sll_rate": s["rate"],
-        })
+        records.append(
+            {
+                "year": year,
+                "s_no": i["s_no"],
+                "unit_raw": unit,
+                "ipc_cases": i["cases"],
+                "sll_cases": s["cases"],
+                "population_lakhs": i["population"],
+                "ipc_rate": i["rate"],
+                "sll_rate": s["rate"],
+            }
+        )
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / f"unit_totals_{year}.csv"

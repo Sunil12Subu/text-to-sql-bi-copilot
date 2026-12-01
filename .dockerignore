@@ -1,10 +1,8 @@
-# Files Docker must NOT copy into the build. Most important: secrets.
 .env
 .env.*
 !.env.example
-
-# Big or local-only folders
 .git
+.github
 .venv
 data/
 eval/

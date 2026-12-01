@@ -1,7 +1,7 @@
 """Create the database, the star-schema tables and the read-only login.
 
 Runs every warehouse/ddl/*.sql file in name order, as the admin ('sa') account.
-Then it PROVES the read-only login works: reading succeeds, writing is refused.
+Then it checks the read-only login: reading succeeds, writing is refused.
 
 Usage:
     uv run python warehouse/setup_db.py
@@ -21,17 +21,22 @@ DDL_DIR = Path("warehouse/ddl")
 
 def batches(sql: str) -> list[str]:
     """Split a script on 'GO' lines. GO is a client command (sqlcmd/SSMS), not T-SQL."""
-    return [b.strip() for b in re.split(r"^\s*GO\s*$", sql, flags=re.MULTILINE | re.IGNORECASE)
-            if b.strip()]
+    return [
+        b.strip()
+        for b in re.split(r"^\s*GO\s*$", sql, flags=re.MULTILINE | re.IGNORECASE)
+        if b.strip()
+    ]
 
 
 def fill_variables(sql: str, variables: dict[str, str]) -> str:
     """Replace sqlcmd-style $(NAME) placeholders. Quotes are doubled, the SQL-safe escape."""
+
     def replace(m: re.Match) -> str:
         name = m.group(1)
         if name not in variables:
             raise KeyError(f"No value for $({name})")
         return variables[name].replace("'", "''")
+
     return re.sub(r"\$\((\w+)\)", replace, sql)
 
 

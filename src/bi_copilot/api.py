@@ -27,8 +27,9 @@ from bi_copilot.executor import run_query
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Build the agent ONCE at start-up: loading the semantic layer and the client is not free."""
-    if not hasattr(app.state, "agent"):          # tests put a fake agent here first
+    if not hasattr(app.state, "agent"):  # tests put a fake agent here first
         from bi_copilot.llm import ClaudeLLM
+
         settings = get_settings()
         llm = ClaudeLLM()
         app.state.agent = build_agent(llm, run_query, max_attempts=settings.max_attempts)
@@ -44,7 +45,6 @@ app = FastAPI(
 )
 
 
-# --- Optional API key -----------------------------------------------------------------------
 _api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
@@ -52,19 +52,19 @@ def require_api_key(
     api_key: Annotated[str | None, Depends(_api_key_header)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> None:
-    """If API_KEY is set in the environment, every /ask call must send it. Each question costs
-    money, so a public deployment must not be open to anyone."""
+    """Require the X-API-Key header when API_KEY is configured."""
     if settings.api_key is None:
         return
     if api_key is None or not secrets.compare_digest(api_key, settings.api_key.get_secret_value()):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="Invalid or missing API key")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or missing API key"
+        )
 
 
-# --- Request and response shapes --------------------------------------------------------------
 class AskRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=500,
-                          examples=["Which district had the most thefts in 2023?"])
+    question: str = Field(
+        min_length=3, max_length=500, examples=["Which district had the most thefts in 2023?"]
+    )
 
 
 class AskResponse(BaseModel):
@@ -83,7 +83,6 @@ class AskResponse(BaseModel):
     model: str | None = None
 
 
-# --- Endpoints --------------------------------------------------------------------------------
 @app.get("/health", tags=["Health"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -97,16 +96,19 @@ def health_db() -> dict[str, str]:
     return {"status": "ok", "years_loaded": str(result.rows[0][0])}
 
 
-@app.post("/ask", response_model=AskResponse, tags=["Copilot"],
-          dependencies=[Depends(require_api_key)])
+@app.post(
+    "/ask", response_model=AskResponse, tags=["Copilot"], dependencies=[Depends(require_api_key)]
+)
 def ask(body: AskRequest, request: Request) -> AskResponse:
     agent = request.app.state.agent
     try:
         state = agent.invoke({"question": body.question.strip()})
     except anthropic.AuthenticationError as e:
         # Our configuration problem, not the user's: say so without leaking details
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                            detail="The AI service is not configured correctly.") from e
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The AI service is not configured correctly.",
+        ) from e
 
     columns = state.get("columns", [])
     rows = state.get("rows", [])

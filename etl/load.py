@@ -1,6 +1,6 @@
 """Load the star-schema CSVs from data/processed/ into SQL Server (database tn_crime, schema dw).
 
-Full reload inside ONE transaction: if anything fails, nothing changes in the database.
+Full reload inside one transaction: if anything fails, nothing changes in the database.
 
 Usage:
     uv run python etl/load.py
@@ -34,13 +34,14 @@ def to_python_rows(df: pd.DataFrame) -> list[tuple]:
     pandas uses NaN for missing values and numpy types (e.g. numpy.int64) for numbers;
     the driver needs None and plain int/float/str/bool.
     """
+
     def clean(value):
         if pd.isna(value):
             return None
-        if hasattr(value, "item"):       # numpy number -> Python number
+        if hasattr(value, "item"):  # numpy number -> Python number
             value = value.item()
         if isinstance(value, float) and value.is_integer():
-            return int(value)            # 61.0 -> 61 (pandas reads a column with blanks as float)
+            return int(value)  # 61.0 -> 61 (pandas reads a column with blanks as float)
         return value
 
     return [tuple(clean(v) for v in row) for row in df.itertuples(index=False)]
@@ -55,8 +56,10 @@ def insert(cursor, table: str, df: pd.DataFrame) -> None:
     column_list = ", ".join(f"[{c}]" for c in columns)
     for start in range(0, len(rows), per_statement):
         chunk = rows[start : start + per_statement]
-        sql = (f"INSERT INTO dw.{table} ({column_list}) VALUES "  # noqa: S608 - names are ours
-               + ", ".join([placeholders] * len(chunk)))
+        sql = (
+            f"INSERT INTO dw.{table} ({column_list}) VALUES "  # noqa: S608 - names are ours
+            + ", ".join([placeholders] * len(chunk))
+        )
         cursor.execute(sql, tuple(v for row in chunk for v in row))
 
 
@@ -64,12 +67,12 @@ def main() -> None:
     frames = {name: read_csv(name) for name in TABLES}
     with admin_connection(database="tn_crime") as conn:
         cursor = conn.cursor()
-        for name in reversed(TABLES):            # empty the fact table first, then dimensions
+        for name in reversed(TABLES):  # empty the fact table first, then dimensions
             cursor.execute(f"DELETE FROM dw.{name}")  # noqa: S608 - table names are constants
         for name in TABLES:
             insert(cursor, name, frames[name])
             print(f"{name}: {len(frames[name]):,} rows loaded")
-        conn.commit()                            # all or nothing
+        conn.commit()  # all or nothing
 
         # Check against the CSVs and the report's state totals
         for name in TABLES:
@@ -84,8 +87,10 @@ def main() -> None:
             WHERE h.crime_head_code = 'total_cognizable_ipc'
             GROUP BY f.year_key ORDER BY f.year_key
         """)
-        print("Total cognizable IPC crimes in SQL Server:",
-              ", ".join(f"{y}: {n:,}" for y, n in cursor.fetchall()))
+        print(
+            "Total cognizable IPC crimes in SQL Server:",
+            ", ".join(f"{y}: {n:,}" for y, n in cursor.fetchall()),
+        )
 
 
 if __name__ == "__main__":

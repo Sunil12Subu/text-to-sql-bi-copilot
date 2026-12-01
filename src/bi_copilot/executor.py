@@ -1,4 +1,4 @@
-"""Run a checked SELECT with the READ-ONLY login, with limits (safety layer 3)."""
+"""Run a checked SELECT with the read-only login, with a timeout and row cap."""
 
 import re
 from dataclasses import dataclass, field
@@ -19,8 +19,8 @@ CANNOT_CONNECT = (
 class QueryResult:
     columns: list[str] = field(default_factory=list)
     rows: list[tuple] = field(default_factory=list)
-    truncated: bool = False          # True if there were more than max_rows rows
-    error: str | None = None         # error message, if the query failed
+    truncated: bool = False  # True if there were more than max_rows rows
+    error: str | None = None  # error message, if the query failed
     # True  = the SQL was at fault: the model may fix it and try again.
     # False = infrastructure problem (database down, login refused): retrying cannot help.
     retryable: bool = True
@@ -37,7 +37,7 @@ def run_query(sql: str) -> QueryResult:
         with conn:
             cursor = conn.cursor()
             cursor.execute(sql)
-            rows = cursor.fetchmany(max_rows + 1)   # one extra row tells us if there are more
+            rows = cursor.fetchmany(max_rows + 1)  # one extra row tells us if there are more
             columns = [d[0] or f"col{i + 1}" for i, d in enumerate(cursor.description or [])]
     except pymssql.Error as e:
         return QueryResult(error=short_error(e))
@@ -48,6 +48,7 @@ def run_query(sql: str) -> QueryResult:
 
 def short_error(e: Exception) -> str:
     """Turn pymssql's (207, b"Invalid column name 'x'.DB-Lib error ...") into readable text."""
+
     def find_message(value) -> str | None:
         if isinstance(value, bytes):
             return value.decode(errors="replace")

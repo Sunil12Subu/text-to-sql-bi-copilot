@@ -18,10 +18,16 @@ class FakeAgent:
 
 
 ANSWERED = {
-    "status": "answered", "answer": "Chennai had the most thefts.", "caveats": [],
-    "sql": "SELECT ...", "explanation": "Ranks districts.", "assumptions": [],
-    "columns": ["revenue_district", "cases"], "rows": [("Chennai", 3333), ("Madurai", 1101)],
-    "truncated": False, "attempts": 1,
+    "status": "answered",
+    "answer": "Chennai had the most thefts.",
+    "caveats": [],
+    "sql": "SELECT ...",
+    "explanation": "Ranks districts.",
+    "assumptions": [],
+    "columns": ["revenue_district", "cases"],
+    "rows": [("Chennai", 3333), ("Madurai", 1101)],
+    "truncated": False,
+    "attempts": 1,
 }
 
 
@@ -48,8 +54,12 @@ def test_ask_returns_answer_rows_and_chart(client):
     body = client.post("/ask", json={"question": "Top theft districts?"}).json()
     assert body["status"] == "answered"
     assert body["rows"] == [["Chennai", 3333], ["Madurai", 1101]]
-    assert body["chart"] == {"kind": "bar", "x": "revenue_district", "y": "cases",
-                             "title": "Cases by revenue district"}
+    assert body["chart"] == {
+        "kind": "bar",
+        "x": "revenue_district",
+        "y": "cases",
+        "title": "Cases by revenue district",
+    }
     assert body["model"] == "fake-model"
 
 
@@ -59,8 +69,14 @@ def test_question_is_validated(client):
 
 
 def test_failed_answer_does_not_leak_internal_errors(client):
-    app.state.agent = FakeAgent({"status": "failed", "answer": "Sorry.",
-                                 "caveats": ["Database: Invalid column name 'x'"], "attempts": 3})
+    app.state.agent = FakeAgent(
+        {
+            "status": "failed",
+            "answer": "Sorry.",
+            "caveats": ["Database: Invalid column name 'x'"],
+            "attempts": 3,
+        }
+    )
     body = client.post("/ask", json={"question": "Something odd?"}).json()
     assert body["status"] == "failed"
     assert body["caveats"] == []

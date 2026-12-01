@@ -1,8 +1,5 @@
-"""Smoke test for the Streamlit page using Streamlit's own AppTest runner (no browser).
-
-It checks the page draws an answer with its chart, table and SQL expander. The API is not
-running here, so the sidebar shows the 'cannot reach' message, and that is expected.
-"""
+"""Smoke test for the Streamlit page with AppTest. The API URL points at a closed port, so
+the sidebar always shows the 'cannot reach' error, whatever is running on this machine."""
 
 from streamlit.testing.v1 import AppTest
 
@@ -21,7 +18,8 @@ ANSWER = {
 }
 
 
-def test_page_draws_a_saved_answer():
+def test_page_draws_a_saved_answer(monkeypatch):
+    monkeypatch.setenv("COPILOT_API_URL", "http://127.0.0.1:9")  # port 9: nothing listens
     app = AppTest.from_file("../ui/app.py", default_timeout=30)
     app.session_state.messages = [
         {"role": "user", "content": "Total IPC crimes per year?"},
@@ -34,4 +32,4 @@ def test_page_draws_a_saved_answer():
     assert app.info[0].value.endswith("- Registered cases only.")
     assert len(app.dataframe) == 1
     assert app.code[0].value.startswith("SELECT year_key")
-    assert app.sidebar.error                    # no API running in tests: shown, not crashed
+    assert app.sidebar.error  # API unreachable: shown, not crashed

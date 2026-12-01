@@ -5,7 +5,7 @@ Table 1.7 ("IPC Crimes, Crime Head-wise & District-wise") spreads ~140 crime hea
 R (rate per lakh). Most years also print a column number under each label, e.g. [3] or (3).
 
 This script finds every I/V/R trio on every page, numbers the heads in table order (seq),
-and collects the header text printed above each trio, so a human only has to CONFIRM
+and collects the header text printed above each trio, so a reviewer only has to confirm
 names instead of typing ~140 of them from scratch.
 
 Usage:
@@ -50,9 +50,7 @@ def find_table_pages(pdf: pdfplumber.PDF) -> list[int]:
         text = page.extract_text() or ""
         if TABLE_MARKER.search(text) and re.search(r"\bI\s+V\s+R\b", text):
             pages.append(i)
-        elif (
-            pages
-        ):  # the table is one continuous block: stop at the first page after it
+        elif pages:  # the table is one continuous block: stop at the first page after it
             break
     return pages
 
@@ -67,9 +65,7 @@ def group_into_phrases(words: list[dict], max_gap: float = 6.0) -> list[dict]:
             last["text"] += " " + w["text"]
             last["x1"] = w["x1"]
         else:
-            phrases.append(
-                {"text": w["text"], "x0": w["x0"], "x1": w["x1"], "top": w["top"]}
-            )
+            phrases.append({"text": w["text"], "x0": w["x0"], "x1": w["x1"], "top": w["top"]})
     return phrases
 
 
@@ -126,8 +122,7 @@ def heads_on_page(page: pdfplumber.page.Page, page_number: int) -> list[Head]:
         for p in group_into_phrases(header_words)
         if not TABLE_MARKER.search(p["text"])
         and "Crime Head-wise" not in p["text"]
-        and p["text"]
-        not in {"S.", "No.", "SL", "SNo", "S.No", "Districts", "DISTRICTS"}
+        and p["text"] not in {"S.", "No.", "SL", "SNo", "S.No", "Districts", "DISTRICTS"}
     ]
 
     # 5) Give each phrase to every head it overlaps horizontally
@@ -142,9 +137,7 @@ def heads_on_page(page: pdfplumber.page.Page, page_number: int) -> list[Head]:
 def draft_year(year: int) -> Path:
     pdf_path = RAW_DIR / f"crime_review_{year}.pdf"
     with pdfplumber.open(pdf_path) as pdf:
-        heads = [
-            h for i in find_table_pages(pdf) for h in heads_on_page(pdf.pages[i], i + 1)
-        ]
+        heads = [h for i in find_table_pages(pdf) for h in heads_on_page(pdf.pages[i], i + 1)]
 
     entries = [
         {
@@ -171,9 +164,7 @@ def draft_year(year: int) -> Path:
         ),
         encoding="utf-8",
     )
-    print(
-        f"{year}: {len(entries)} crime heads on {len({h.page for h in heads})} pages -> {out}"
-    )
+    print(f"{year}: {len(entries)} crime heads on {len({h.page for h in heads})} pages -> {out}")
     return out
 
 

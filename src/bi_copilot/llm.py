@@ -1,11 +1,6 @@
-"""Talking to Claude, with STRUCTURED OUTPUT.
+"""Claude client using structured output (replies are parsed into Pydantic models).
 
-Instead of asking for free text and hoping the SQL is in there somewhere, we give Claude a
-Pydantic model. The API constrains the reply to that JSON shape and the SDK validates it,
-so we always get e.g. SqlDraft(can_answer=True, sql="SELECT ...", ...).
-
-The agent depends on the small `LLM` protocol below, not on Anthropic directly. Tests plug in
-a fake LLM: free, instant and repeatable. CI never calls the real API.
+The agent depends on the `LLM` protocol, not on Anthropic directly, so tests can use a fake.
 """
 
 from dataclasses import dataclass
@@ -24,7 +19,8 @@ class SqlDraft(BaseModel):
     sql: str = Field(description="One T-SQL SELECT statement, or empty if can_answer is false")
     explanation: str = Field(description="One plain-English sentence: what the query does")
     assumptions: list[str] = Field(
-        description="Interpretations made, e.g. 'Coimbatore = district + city police'")
+        description="Interpretations made, e.g. 'Coimbatore = district + city police'"
+    )
 
 
 class Answer(BaseModel):
@@ -55,8 +51,7 @@ class Usage:
 
 
 class ClaudeLLM:
-    # Generous on purpose: you pay only for tokens actually generated, and complex questions
-    # (multi-step rates, CTEs) can need a long reply. Too small -> the JSON is cut off.
+    # Rate questions with CTEs can produce long replies; a low limit cuts the JSON off.
     def __init__(self, model: str | None = None, max_tokens: int = 8000):
         settings = get_settings()
         if settings.anthropic_api_key is None:
@@ -76,7 +71,7 @@ class ClaudeLLM:
                 output_format=schema,
             )
         except APIStatusError as e:
-            if e.status_code in (401, 403):      # bad or missing API key: retrying cannot help
+            if e.status_code in (401, 403):  # bad or missing API key: retrying cannot help
                 raise
             raise LLMError(f"API error {e.status_code}") from e
         except APIConnectionError as e:

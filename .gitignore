@@ -8,6 +8,9 @@ data/raw/
 data/interim/
 # data/processed/ IS committed (small, clean CSVs)
 
+# --- Generated drafts (re-created by etl/draft_mappings.py) ---
+etl/mappings/*.draft.yaml
+
 # --- Python ---
 __pycache__/
 *.py[oc]

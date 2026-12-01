@@ -1,12 +1,8 @@
-"""Safety check for SQL written by the AI, BEFORE it reaches the database.
+"""Validate model-generated SQL before it runs.
 
-This is layer 1 of 3 (defence in depth):
-  1. sql_guard.py      - only one plain SELECT, only on our own tables   (this file)
-  2. read-only login   - the database refuses any write, whatever the SQL says
-  3. limits            - query timeout and row cap when the SQL is executed
-
-The check works on the PARSED SQL (a syntax tree from sqlglot), not on text patterns.
-Text checks are easy to fool: "DrOp", comments, odd spacing. A parser is not.
+Allows a single SELECT (or set operation) over the dw tables only. Works on the sqlglot
+syntax tree rather than regexes, so casing, comments and spacing tricks don't get through.
+The read-only login and the executor's timeout/row cap are the other two safety layers.
 """
 
 from dataclasses import dataclass, field
@@ -18,13 +14,28 @@ from sqlglot.errors import ParseError
 DIALECT = "tsql"
 ALLOWED_SCHEMA = "dw"
 ALLOWED_TABLES = {
-    "fact_ipc_crime", "fact_unit_year", "dim_year", "dim_police_unit", "dim_crime_head",
+    "fact_ipc_crime",
+    "fact_unit_year",
+    "dim_year",
+    "dim_police_unit",
+    "dim_crime_head",
 }
 
 # Statement types that change data or structure, or run code. Never allowed anywhere.
 FORBIDDEN = (
-    exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Drop, exp.Create, exp.Alter,
-    exp.TruncateTable, exp.Into, exp.Command, exp.Transaction, exp.Use, exp.Execute,
+    exp.Insert,
+    exp.Update,
+    exp.Delete,
+    exp.Merge,
+    exp.Drop,
+    exp.Create,
+    exp.Alter,
+    exp.TruncateTable,
+    exp.Into,
+    exp.Command,
+    exp.Transaction,
+    exp.Use,
+    exp.Execute,
     exp.Grant,
 )
 
@@ -32,8 +43,8 @@ FORBIDDEN = (
 @dataclass
 class GuardResult:
     ok: bool
-    sql: str = ""                      # cleaned-up SQL, safe to run (when ok)
-    reason: str = ""                   # why it was rejected (when not ok), shown to the model
+    sql: str = ""  # cleaned-up SQL, safe to run (when ok)
+    reason: str = ""  # why it was rejected (when not ok), shown to the model
     tables: list[str] = field(default_factory=list)
 
 
@@ -68,7 +79,7 @@ def check_sql(sql: str) -> GuardResult:
             return GuardResult(
                 ok=False,
                 reason=f"Table '{shown}' is not allowed. Use only: "
-                       + ", ".join(f"{ALLOWED_SCHEMA}.{t}" for t in sorted(ALLOWED_TABLES)),
+                + ", ".join(f"{ALLOWED_SCHEMA}.{t}" for t in sorted(ALLOWED_TABLES)),
             )
         used.append(f"{ALLOWED_SCHEMA}.{name}")
 

@@ -39,8 +39,10 @@ def load_values(year: int) -> tuple[dict[tuple[str, str], float], list[str]]:
     code_by_seq = {h["seq"]: h["code"] for h in mapping["heads"]}
     problems = [f"mapping: seq {s} has no crime-head code" for s, c in code_by_seq.items() if not c]
     used = [c for c in code_by_seq.values() if c and c != IGNORE]
-    problems += [f"mapping: {c} is used for more than one column"
-                 for c in sorted({c for c in used if used.count(c) > 1})]
+    problems += [
+        f"mapping: {c} is used for more than one column"
+        for c in sorted({c for c in used if used.count(c) > 1})
+    ]
 
     values: dict[tuple[str, str], float] = {}
     with (INTERIM / f"table_1_7_{year}.csv").open(encoding="utf-8") as f:
@@ -86,13 +88,14 @@ def validate_year(year: int, master: dict[str, dict]) -> list[str]:
     return problems
 
 
-POPULATION_ROUNDING = 0.6   # lakhs: units' populations are rounded, so their sum can drift
+POPULATION_ROUNDING = 0.6  # lakhs: units' populations are rounded, so their sum can drift
 RATE_POPULATION_TOLERANCE = 0.06  # lakhs: populations are printed with 1-2 decimals
 
 
 def validate_unit_totals(year: int) -> list[str]:
-    corrections = (yaml.safe_load((MAPPINGS / "population_corrections.yaml")
-                                  .read_text(encoding="utf-8")) or {}).get(year, {})
+    corrections = (
+        yaml.safe_load((MAPPINGS / "population_corrections.yaml").read_text(encoding="utf-8")) or {}
+    ).get(year, {})
     with (INTERIM / f"unit_totals_{year}.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     units = [r for r in rows if r["unit_raw"] not in TOTAL_ROW_NAMES]
@@ -104,17 +107,22 @@ def validate_unit_totals(year: int) -> list[str]:
         # 4) Table 1.4 and Table 1.7 must agree on each unit's IPC total
         expected = t17.get((r["unit_raw"], "total_cognizable_ipc"))
         if float(r["ipc_cases"]) != expected:
-            problems.append(f"cross_check: {r['unit_raw']} / total_cognizable_ipc = "
-                            f"{r['ipc_cases']} in Table 1.4 but {expected} in Table 1.7")
+            problems.append(
+                f"cross_check: {r['unit_raw']} / total_cognizable_ipc = "
+                f"{r['ipc_cases']} in Table 1.4 but {expected} in Table 1.7"
+            )
         # 6) The published rate must match cases / population
-        population = corrections.get(r["unit_raw"], {}).get("corrected",
-                                                            float(r["population_lakhs"] or 0))
+        population = corrections.get(r["unit_raw"], {}).get(
+            "corrected", float(r["population_lakhs"] or 0)
+        )
         for cases, rate in (("ipc_cases", "ipc_rate"), ("sll_cases", "sll_rate")):
             if population and float(r[rate] or 0):
                 implied = float(r[cases]) / float(r[rate])
                 if abs(implied - population) > RATE_POPULATION_TOLERANCE:
-                    problems.append(f"rates: {r['unit_raw']} / {rate} = {r[rate]} implies "
-                                    f"population {implied:.2f}, table says {population}")
+                    problems.append(
+                        f"rates: {r['unit_raw']} / {rate} = {r[rate]} implies "
+                        f"population {implied:.2f}, table says {population}"
+                    )
 
     # 5) Units add up to the TOTAL row
     for col in ("ipc_cases", "sll_cases", "population_lakhs"):
@@ -131,8 +139,7 @@ def is_known(problem: str, year: int, known: list[dict]) -> bool:
     """True if the problem matches an entry in known_source_issues.yaml."""
     check, _, detail = problem.partition(": ")
     return any(
-        k["year"] == year and k["check"] == check and f"/ {k['code']} =" in detail
-        for k in known
+        k["year"] == year and k["check"] == check and f"/ {k['code']} =" in detail for k in known
     )
 
 

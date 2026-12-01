@@ -21,9 +21,9 @@ import pdfplumber
 from draft_mappings import RAW_DIR, find_table_pages
 
 OUT_DIR = Path("data/interim")
-NUMBER = re.compile(r"^(-|\d+(\.\d+)?)$")   # 12, 3.4 or "-" (not applicable)
-LINE_TOLERANCE = 4                           # words within 4 points vertically = same line
-FOOTER_HEIGHT = 35                           # bottom margin holds the printed page number
+NUMBER = re.compile(r"^(-|\d+(\.\d+)?)$")  # 12, 3.4 or "-" (not applicable)
+LINE_TOLERANCE = 4  # words within 4 points vertically = same line
+FOOTER_HEIGHT = 35  # bottom margin holds the printed page number
 
 
 def column_positions(words: list[dict]) -> tuple[float, list[dict[str, float]]]:
@@ -61,7 +61,7 @@ def rows_on_page(page: pdfplumber.page.Page) -> tuple[int, list[dict]]:
     columns = [(i, letter, x) for i, h in enumerate(heads) for letter, x in h.items()]
     first_column_x = min(x for _, _, x in columns)
     # Numbers are right-aligned under labels that are centred, so they don't sit exactly
-    # under their label. Each number simply goes to the NEAREST column label. Anything left
+    # under their label. Each number simply goes to the nearest column label. Anything left
     # of the first column (by at least half a column gap) is the row label: S.No + unit name.
     xs = sorted(x for _, _, x in columns)
     gaps = [b - a for a, b in zip(xs, xs[1:], strict=False)]
@@ -108,15 +108,17 @@ def extract_year(year: int) -> Path:
             n_heads, rows = rows_on_page(pdf.pages[page_index])
             for row in rows:
                 for i in range(n_heads):
-                    records.append({
-                        "year": year,
-                        "s_no": row["s_no"],
-                        "unit_raw": row["unit_raw"],
-                        "seq": seq_offset + i + 1,
-                        "incidence": to_number(row["values"].get((i, "I"))),
-                        "victims": to_number(row["values"].get((i, "V"))),
-                        "rate": to_number(row["values"].get((i, "R"))),
-                    })
+                    records.append(
+                        {
+                            "year": year,
+                            "s_no": row["s_no"],
+                            "unit_raw": row["unit_raw"],
+                            "seq": seq_offset + i + 1,
+                            "incidence": to_number(row["values"].get((i, "I"))),
+                            "victims": to_number(row["values"].get((i, "V"))),
+                            "rate": to_number(row["values"].get((i, "R"))),
+                        }
+                    )
             seq_offset += n_heads
 
     # A unit's name sometimes fails to print on a page (only its serial number shows).
@@ -137,8 +139,10 @@ def extract_year(year: int) -> Path:
         writer.writerows(records)
 
     units = {r["unit_raw"] for r in records}
-    print(f"{year}: {len(records):,} values, {seq_offset} crime heads, {len(units)} rows "
-          f"(units + total rows) -> {out}")
+    print(
+        f"{year}: {len(records):,} values, {seq_offset} crime heads, {len(units)} rows "
+        f"(units + total rows) -> {out}"
+    )
     return out
 
 

@@ -11,7 +11,7 @@ Usage:
 
 Output: etl/mappings/crime_heads_<year>.yaml   (seq -> code, with a similarity score)
 Header text is a weak signal (headers are split across lines), so the real check is
-numeric: etl/validate.py. This script only prints the STRUCTURAL differences (heads missing
+numeric: etl/validate.py. This script only prints the structural differences (heads missing
 or extra in a year). Human decisions live in etl/mappings/overrides.yaml and always win.
 """
 
@@ -25,8 +25,30 @@ MAPPINGS = Path("etl/mappings")
 REFERENCE_YEAR = 2023
 GAP = -0.4  # cost of skipping a head in one of the two lists
 
-STOPWORDS = {"the", "of", "to", "and", "by", "in", "on", "for", "or", "a", "b", "c", "d", "e",
-             "f", "g", "ipc", "sec", "total", "r", "w", "with"}
+STOPWORDS = {
+    "the",
+    "of",
+    "to",
+    "and",
+    "by",
+    "in",
+    "on",
+    "for",
+    "or",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "ipc",
+    "sec",
+    "total",
+    "r",
+    "w",
+    "with",
+}
 
 
 def tokens(header: str) -> set[str]:
@@ -65,8 +87,10 @@ def align(year_heads: list[str], ref_heads: list[str]) -> list[tuple[int | None,
     pairs: list[tuple[int | None, int | None]] = []
     i, j = n, m
     while i > 0 or j > 0:
-        if i > 0 and j > 0 and score[i][j] == score[i - 1][j - 1] + similarity(
-            year_heads[i - 1], ref_heads[j - 1]
+        if (
+            i > 0
+            and j > 0
+            and score[i][j] == score[i - 1][j - 1] + similarity(year_heads[i - 1], ref_heads[j - 1])
         ):
             pairs.append((i - 1, j - 1))
             i, j = i - 1, j - 1
@@ -91,8 +115,9 @@ def match_year(year: int) -> None:
     draft = load_draft(year)
 
     pairs = align([h["draft_header"] for h in draft], [h["draft_header"] for h in ref])
-    overrides = (yaml.safe_load((MAPPINGS / "overrides.yaml").read_text(encoding="utf-8"))
-                 or {}).get(year, {})
+    overrides = (
+        yaml.safe_load((MAPPINGS / "overrides.yaml").read_text(encoding="utf-8")) or {}
+    ).get(year, {})
     mapping, review = [], []
     for yi, ri in pairs:
         if yi is None:  # head exists in 2023 but not in this year
@@ -100,28 +125,39 @@ def match_year(year: int) -> None:
             continue
         head = draft[yi]
         if ri is None:  # head exists in this year but not in 2023
-            mapping.append({"seq": head["seq"], "code": None, "score": 0.0,
-                            "draft_header": head["draft_header"]})
+            mapping.append(
+                {
+                    "seq": head["seq"],
+                    "code": None,
+                    "score": 0.0,
+                    "draft_header": head["draft_header"],
+                }
+            )
             review.append(f"  seq {head['seq']}: NO MATCH  <- {head['draft_header']!r}")
             continue
         code = code_by_ref_seq[ref[ri]["seq"]]
         score = round(similarity(head["draft_header"], ref[ri]["draft_header"]), 2)
-        mapping.append({"seq": head["seq"], "code": code, "score": score,
-                        "draft_header": head["draft_header"]})
+        mapping.append(
+            {"seq": head["seq"], "code": code, "score": score, "draft_header": head["draft_header"]}
+        )
 
     for entry in mapping:
         if entry["seq"] in overrides:
             entry["code"] = overrides[entry["seq"]]
             entry["score"] = "override"
-    review = [r for r in review if "NO MATCH" not in r
-              or int(r.split("seq ")[1].split(":")[0]) not in overrides]
+    review = [
+        r
+        for r in review
+        if "NO MATCH" not in r or int(r.split("seq ")[1].split(":")[0]) not in overrides
+    ]
     used = {e["code"] for e in mapping}
     review = [r for r in review if not (r.startswith("  not in") and r.split(": ")[1] in used)]
 
     out = MAPPINGS / f"crime_heads_{year}.yaml"
     out.write_text(
-        yaml.safe_dump({"year": year, "heads": mapping}, sort_keys=False, allow_unicode=True,
-                       width=120),
+        yaml.safe_dump(
+            {"year": year, "heads": mapping}, sort_keys=False, allow_unicode=True, width=120
+        ),
         encoding="utf-8",
     )
     print(f"{year}: {len(mapping)} heads mapped -> {out}; {len(review)} to review")

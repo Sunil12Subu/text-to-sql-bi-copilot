@@ -1,4 +1,4 @@
-"""Schema-aware retrieval: pick the knowledge the model needs for ONE question.
+"""Schema-aware retrieval: pick the context the model needs for one question.
 
 Always included (small, and needed for every question):
     table descriptions, business rules, police units
@@ -20,10 +20,54 @@ import yaml
 SEMANTIC_DIR = Path("warehouse/semantic")
 MAPPINGS_DIR = Path("etl/mappings")
 STOPWORDS = {
-    "the", "a", "an", "of", "in", "on", "for", "to", "and", "or", "by", "with", "what", "which",
-    "how", "many", "much", "is", "are", "was", "were", "show", "me", "give", "list", "tell", "per",
-    "from", "between", "did", "do", "does", "has", "have", "total", "crime", "crimes", "cases",
-    "number", "year", "years", "district", "districts", "tamil", "nadu", "tn", "sec", "ipc",
+    "the",
+    "a",
+    "an",
+    "of",
+    "in",
+    "on",
+    "for",
+    "to",
+    "and",
+    "or",
+    "by",
+    "with",
+    "what",
+    "which",
+    "how",
+    "many",
+    "much",
+    "is",
+    "are",
+    "was",
+    "were",
+    "show",
+    "me",
+    "give",
+    "list",
+    "tell",
+    "per",
+    "from",
+    "between",
+    "did",
+    "do",
+    "does",
+    "has",
+    "have",
+    "total",
+    "crime",
+    "crimes",
+    "cases",
+    "number",
+    "year",
+    "years",
+    "district",
+    "districts",
+    "tamil",
+    "nadu",
+    "tn",
+    "sec",
+    "ipc",
 }
 
 
@@ -43,7 +87,7 @@ def tokens(text: str) -> list[str]:
 
 @dataclass
 class Retrieved:
-    context: str                                   # text block given to the model
+    context: str  # text block given to the model
     kpi_ids: list[str] = field(default_factory=list)
     crime_head_codes: list[str] = field(default_factory=list)
 
@@ -65,8 +109,16 @@ class SemanticLayer:
             for k in self.kpis
         ]
         self._head_docs = [
-            tokens(" ".join([h["code"].replace("_", " "), h["name"], h["crime_group"],
-                             str(h["ipc_sections"] or "")]))
+            tokens(
+                " ".join(
+                    [
+                        h["code"].replace("_", " "),
+                        h["name"],
+                        h["crime_group"],
+                        str(h["ipc_sections"] or ""),
+                    ]
+                )
+            )
             for h in self.heads
         ]
 
@@ -130,6 +182,8 @@ class SemanticLayer:
             parts.append(f"- {h['code']} | {h['name']} | {h['parent'] or '-'} | {h['is_total']}")
 
         parts.append("## Police units (unit_name | unit_type | revenue_district)")
-        parts += [f"- {u['report_name']} | {u['unit_type']} | {u['revenue_district'] or '-'}"
-                  for u in self.units]
+        parts += [
+            f"- {u['report_name']} | {u['unit_type']} | {u['revenue_district'] or '-'}"
+            for u in self.units
+        ]
         return "\n".join(parts)

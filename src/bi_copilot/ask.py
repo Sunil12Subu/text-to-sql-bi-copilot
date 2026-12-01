@@ -34,8 +34,10 @@ def main() -> None:
         print(f"  ! {caveat}")
     if state.get("errors"):
         print(f"\nErrors on the way: {state['errors']}")
-    print(f"\n[{llm.model}: {llm.usage.calls} calls, {llm.usage.input_tokens:,} input + "
-          f"{llm.usage.output_tokens:,} output tokens]")
+    print(
+        f"\n[{llm.model}: {llm.usage.calls} calls, {llm.usage.input_tokens:,} input + "
+        f"{llm.usage.output_tokens:,} output tokens]"
+    )
 
 
 if __name__ == "__main__":

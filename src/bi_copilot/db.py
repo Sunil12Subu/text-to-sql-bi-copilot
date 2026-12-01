@@ -1,7 +1,6 @@
 """Database connections.
 
-Two kinds, on purpose:
-- admin_connection(): the 'sa' account. ONLY for setup and loading (warehouse/, etl/).
+- admin_connection(): the 'sa' account. only for setup and loading (warehouse/, etl/).
 - reader_connection(): the read-only 'copilot_reader' account. The AI agent uses only this.
 """
 

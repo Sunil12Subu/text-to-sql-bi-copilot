@@ -38,8 +38,9 @@ def client_with(response=None, error=None, api_key=None):
 def test_ask_posts_the_question_and_returns_json():
     client, session = client_with(FakeResponse(200, {"status": "answered"}))
     assert client.ask("Total IPC crimes?") == {"status": "answered"}
-    assert session.calls == [("POST", "http://api:8000/ask",
-                              {"json": {"question": "Total IPC crimes?"}})]
+    assert session.calls == [
+        ("POST", "http://api:8000/ask", {"json": {"question": "Total IPC crimes?"}})
+    ]
 
 
 def test_api_key_is_sent_as_a_header():
@@ -47,14 +48,20 @@ def test_api_key_is_sent_as_a_header():
     assert session.headers["X-API-Key"] == "secret"
 
 
-@pytest.mark.parametrize(("response", "error", "message"), [
-    (None, requests.ConnectionError(), "Cannot reach the API"),
-    (None, requests.Timeout(), "took too long"),
-    (FakeResponse(401, {"detail": "Invalid or missing API key."}), None, "rejected the key"),
-    (FakeResponse(422, {"detail": [{"msg": "too short"}]}), None, "between 3 and 500"),
-    (FakeResponse(503, {"detail": "The AI service is not configured correctly."}), None,
-     "not configured correctly"),
-])
+@pytest.mark.parametrize(
+    ("response", "error", "message"),
+    [
+        (None, requests.ConnectionError(), "Cannot reach the API"),
+        (None, requests.Timeout(), "took too long"),
+        (FakeResponse(401, {"detail": "Invalid or missing API key."}), None, "rejected the key"),
+        (FakeResponse(422, {"detail": [{"msg": "too short"}]}), None, "between 3 and 500"),
+        (
+            FakeResponse(503, {"detail": "The AI service is not configured correctly."}),
+            None,
+            "not configured correctly",
+        ),
+    ],
+)
 def test_failures_become_plain_sentences(response, error, message):
     client, _ = client_with(response, error)
     with pytest.raises(ApiError, match=message):

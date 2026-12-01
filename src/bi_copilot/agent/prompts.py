@@ -34,8 +34,15 @@ def retry_prompt(question: str, context: str, sql: str, error: str) -> str:
     )
 
 
-def answer_prompt(question: str, context: str, explanation: str, assumptions: list[str],
-                  columns: list[str], rows: list[tuple], truncated: bool) -> str:
+def answer_prompt(
+    question: str,
+    context: str,
+    explanation: str,
+    assumptions: list[str],
+    columns: list[str],
+    rows: list[tuple],
+    truncated: bool,
+) -> str:
     preview = "\n".join(" | ".join(str(v) for v in row) for row in rows[:50])
     more = f"\n(showing 50 of {len(rows)}{'+' if truncated else ''} rows)" if len(rows) > 50 else ""
     return (
